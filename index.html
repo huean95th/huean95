@@ -349,9 +349,12 @@
     <!-- Footer -->
     <footer class="bg-brand-900 text-white py-12">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div>
-                <p class="text-lg font-semibold">เฮือน 9.5 เชียงคาน</p>
-                <p class="text-sm text-sky-200 font-light mt-1">อำเภอเชียงคาน จังหวัดเลย</p>
+            <div class="flex items-center gap-4">
+                <img src="logo.jpg" alt="เฮือน 9.5 เชียงคาน" class="h-14 w-auto rounded-xl bg-white p-1 object-contain">
+                <div>
+                    <p class="text-lg font-semibold">เฮือน 9.5 เชียงคาน</p>
+                    <p class="text-sm text-sky-200 font-light mt-1">อำเภอเชียงคาน จังหวัดเลย</p>
+                </div>
             </div>
             <div class="flex flex-wrap gap-3">
                 <a href="tel:+66926959878" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-sm transition">
@@ -492,22 +495,11 @@
                 note: document.getElementById('note').value
             };
 
-            if (SCRIPT_URL === "https://script.google.com/macros/s/AKfycbx5YuzKIB_3SFq98_pVFjiC9A_XWJ9R52yhtm4-U-l9B6yaqP7cDfVOXDBmdUQnS4Sv/exec") {
-                setTimeout(() => {
-                    statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 block";
-                    statusMsg.textContent = "ส่งคำขอจองเรียบร้อยแล้ว (โหมดทดสอบ: ยังไม่ได้ใส่ URL ของ Google Apps Script)";
-                    this.reset();
-                    btn.disabled = false;
-                    btn.textContent = 'ส่งคำขอจองห้องพัก';
-                }, 500);
-                return;
-            }
-
             try {
                 await fetch(SCRIPT_URL, {
                     method: 'POST',
                     mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
                 statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 block";
