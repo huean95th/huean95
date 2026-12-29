@@ -44,6 +44,7 @@
 
             <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-600">
                 <a href="#rooms" class="hover:text-brand-700 transition">ห้องพัก</a>
+                <a href="#availability" class="hover:text-brand-700 transition">ปฏิทินห้องว่าง</a>
                 <a href="#amenities" class="hover:text-brand-700 transition">สิ่งอำนวยความสะดวก</a>
                 <a href="#booking" class="hover:text-brand-700 transition">จองห้องพัก</a>
             </nav>
@@ -52,7 +53,6 @@
                 <a href="tel:+66926959878" class="px-4 py-2.5 text-sm font-medium text-slate-800 hover:text-brand-700 border border-slate-300 rounded-full transition">
                     <i class="fa-solid fa-phone mr-1.5 text-brand-600"></i>092 695 9878
                 </a>
-                <!-- ปุ่มแอดไลน์ด้านบน: เอาเบอร์ออกแล้ว กดเปิด QR Modal -->
                 <button type="button" onclick="openQrModal()" class="px-5 py-2.5 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-full transition flex items-center gap-1.5">
                     <i class="fa-brands fa-line text-base"></i>
                     <span>แอดไลน์</span>
@@ -94,42 +94,66 @@
                     <a href="#rooms" class="px-7 py-3.5 rounded-full bg-white text-brand-900 text-sm font-semibold hover:bg-sky-50 transition">
                         สำรวจ 5 ห้องพัก
                     </a>
-                    <a href="#booking" class="px-7 py-3.5 rounded-full border border-white/40 text-white text-sm font-medium hover:bg-white/10 transition">
-                        จองห้องพัก
+                    <a href="#availability" class="px-7 py-3.5 rounded-full border border-white/40 text-white text-sm font-medium hover:bg-white/10 transition">
+                        ตรวจปฏิทินห้องว่าง
                     </a>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Section 2: Quick Booking Strip -->
-    <section class="bg-slate-50 border-b border-slate-200">
-        <form id="quickBarForm" class="max-w-7xl mx-auto px-5 sm:px-8 py-5 grid grid-cols-2 md:grid-cols-4 gap-4 items-end">
-            <div>
-                <label class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1">เช็คอิน</label>
-                <input type="date" id="quickCheckIn" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+    <!-- Section 2: Availability Calendar & Quick Check -->
+    <section id="availability" class="bg-slate-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 py-8 space-y-6">
+            <form id="quickBarForm" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end">
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1">ห้องพัก</label>
+                    <select id="quickRoom" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                        <option value="ห้อง 1 • เฮือน 9.5">ห้อง 1 • เฮือน 9.5</option>
+                        <option value="ห้อง 2 • เฮือน 9.5">ห้อง 2 • เฮือน 9.5</option>
+                        <option value="ห้อง 3 • เฮือน 9.5">ห้อง 3 • เฮือน 9.5</option>
+                        <option value="ห้อง 4 • เฮือน 9.5">ห้อง 4 • เฮือน 9.5</option>
+                        <option value="ห้อง 5 • เฮือน 9.5">ห้อง 5 • เฮือน 9.5</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1">เช็คอิน (เลือกจากปฏิทิน)</label>
+                    <input type="date" id="quickCheckIn" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                </div>
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1">เช็คเอาท์</label>
+                    <input type="date" id="quickCheckOut" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                </div>
+                <button type="button" id="goBookingBtn" class="w-full py-2.5 px-5 rounded-lg bg-brand-700 hover:bg-brand-900 text-white text-sm font-medium transition">
+                    ใช้วันนี้ไปจองด้านล่าง
+                </button>
+            </form>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="prevMonthBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 text-sm hover:bg-slate-50">←</button>
+                        <h3 id="calMonthLabel" class="text-base font-semibold text-slate-900 min-w-[160px] text-center"></h3>
+                        <button type="button" id="nextMonthBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 text-sm hover:bg-slate-50">→</button>
+                        <span id="calLoading" class="text-xs text-slate-400 ml-2"></span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-300"></span>ว่าง</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-300"></span>ไม่ว่าง (จองแล้ว)</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-brand-700"></span>วันที่เลือก</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-medium text-slate-400">
+                    <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
+                </div>
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+                <p id="calHint" class="text-xs text-slate-500">คลิกวันเช็คอิน แล้วคลิกวันเช็คเอาท์ (นับคืนที่พักเป็นช่วงสีน้ำเงิน)</p>
             </div>
-            <div>
-                <label class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1">เช็คเอาท์</label>
-                <input type="date" id="quickCheckOut" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">
-            </div>
-            <div>
-                <label class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1">ห้องพัก</label>
-                <select id="quickRoom" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">
-                    <option value="ห้อง 1 • เฮือน 9.5">ห้อง 1 • เฮือน 9.5</option>
-                    <option value="ห้อง 2 • เฮือน 9.5">ห้อง 2 • เฮือน 9.5</option>
-                    <option value="ห้อง 3 • เฮือน 9.5">ห้อง 3 • เฮือน 9.5</option>
-                    <option value="ห้อง 4 • เฮือน 9.5">ห้อง 4 • เฮือน 9.5</option>
-                    <option value="ห้อง 5 • เฮือน 9.5">ห้อง 5 • เฮือน 9.5</option>
-                </select>
-            </div>
-            <button type="submit" class="w-full py-2.5 px-5 rounded-lg bg-brand-700 hover:bg-brand-900 text-white text-sm font-medium transition">
-                ตรวจสอบและจอง
-            </button>
-        </form>
+        </div>
     </section>
 
-    <!-- Section 3: 5 Rooms (ฝัง HTML ตรง แสดงผลแน่นอน 100%) -->
+    <!-- Section 3: 5 Rooms -->
     <section id="rooms" class="max-w-7xl mx-auto px-5 sm:px-8 py-20 md:py-24">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div>
@@ -141,9 +165,7 @@
             </p>
         </div>
 
-        <!-- แถวบน: 2 ห้องเด่น -->
         <div class="grid md:grid-cols-2 gap-8 mb-8">
-            <!-- ห้อง 1 -->
             <article class="group flex flex-col">
                 <div class="aspect-[16/10] overflow-hidden rounded-2xl bg-slate-100">
                     <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80" alt="ห้อง 1 เฮือน 9.5" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
@@ -160,11 +182,10 @@
                 </div>
                 <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                     <p class="text-xs text-slate-600">แอร์ · ทีวี · ตู้เย็น · น้ำอุ่น</p>
-                    <button type="button" onclick="selectRoom('ห้อง 1 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">เลือกห้อง →</button>
+                    <button type="button" onclick="selectRoom('ห้อง 1 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">ดูวันว่าง & เลือกห้อง →</button>
                 </div>
             </article>
 
-            <!-- ห้อง 2 -->
             <article class="group flex flex-col">
                 <div class="aspect-[16/10] overflow-hidden rounded-2xl bg-slate-100">
                     <img src="https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=1000&q=80" alt="ห้อง 2 เฮือน 9.5" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
@@ -181,14 +202,12 @@
                 </div>
                 <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                     <p class="text-xs text-slate-600">แอร์ · ทีวี · ตู้เย็น · น้ำอุ่น</p>
-                    <button type="button" onclick="selectRoom('ห้อง 2 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">เลือกห้อง →</button>
+                    <button type="button" onclick="selectRoom('ห้อง 2 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">ดูวันว่าง & เลือกห้อง →</button>
                 </div>
             </article>
         </div>
 
-        <!-- แถวล่าง: 3 ห้อง -->
         <div class="grid md:grid-cols-3 gap-8">
-            <!-- ห้อง 3 -->
             <article class="group flex flex-col">
                 <div class="aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
                     <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80" alt="ห้อง 3 เฮือน 9.5" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
@@ -205,11 +224,10 @@
                 </div>
                 <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                     <p class="text-xs text-slate-600">แอร์ · ทีวี · น้ำอุ่น · น้ำดื่ม</p>
-                    <button type="button" onclick="selectRoom('ห้อง 3 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">เลือกห้อง →</button>
+                    <button type="button" onclick="selectRoom('ห้อง 3 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">ดูวันว่าง & เลือกห้อง →</button>
                 </div>
             </article>
 
-            <!-- ห้อง 4 -->
             <article class="group flex flex-col">
                 <div class="aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
                     <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=900&q=80" alt="ห้อง 4 เฮือน 9.5" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
@@ -226,11 +244,10 @@
                 </div>
                 <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                     <p class="text-xs text-slate-600">แอร์ · ตู้เย็น · ที่จอดรถ · Wi-Fi</p>
-                    <button type="button" onclick="selectRoom('ห้อง 4 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">เลือกห้อง →</button>
+                    <button type="button" onclick="selectRoom('ห้อง 4 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">ดูวันว่าง & เลือกห้อง →</button>
                 </div>
             </article>
 
-            <!-- ห้อง 5 -->
             <article class="group flex flex-col">
                 <div class="aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
                     <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80" alt="ห้อง 5 เฮือน 9.5" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
@@ -247,7 +264,7 @@
                 </div>
                 <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                     <p class="text-xs text-slate-600">แอร์ · ทีวี · ตู้เย็น · ครอบครัว</p>
-                    <button type="button" onclick="selectRoom('ห้อง 5 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">เลือกห้อง →</button>
+                    <button type="button" onclick="selectRoom('ห้อง 5 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">ดูวันว่าง & เลือกห้อง →</button>
                 </div>
             </article>
         </div>
@@ -287,7 +304,7 @@
         </div>
     </section>
 
-    <!-- Section 5: Booking Form (เอากล่อง QR ด้านข้างออกแล้ว) -->
+    <!-- Section 5: Booking Form -->
     <section id="booking" class="max-w-4xl mx-auto px-5 sm:px-8 py-20 md:py-24">
         <div class="text-center mb-12">
             <p class="text-xs uppercase tracking-[0.2em] text-brand-700 font-medium">Reservation</p>
@@ -380,7 +397,7 @@
         </a>
     </div>
 
-    <!-- LINE QR Code Modal (เปิดเมื่อกดปุ่ม "แอดไลน์") -->
+    <!-- LINE QR Code Modal -->
     <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeQrModal()">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-8 text-center shadow-2xl relative space-y-4">
             <button type="button" onclick="closeQrModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
@@ -416,6 +433,8 @@
     </div>
 
     <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5YuzKIB_3SFq98_pVFjiC9A_XWJ9R52yhtm4-U-l9B6yaqP7cDfVOXDBmdUQnS4Sv/exec";
+
         function openQrModal() {
             document.getElementById('qrModal').classList.remove('hidden');
         }
@@ -432,18 +451,13 @@
         }
 
         function selectRoom(roomName) {
-            document.getElementById('roomType').value = roomName;
             document.getElementById('quickRoom').value = roomName;
-            document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('roomType').value = roomName;
+            pickedStart = '';
+            pickedEnd = '';
+            fetchBookedDates(roomName);
+            document.getElementById('availability').scrollIntoView({ behavior: 'smooth' });
         }
-
-        document.getElementById('quickBarForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            document.getElementById('checkIn').value = document.getElementById('quickCheckIn').value;
-            document.getElementById('checkOut').value = document.getElementById('quickCheckOut').value;
-            document.getElementById('roomType').value = document.getElementById('quickRoom').value;
-            document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
-        });
 
         async function loadChiangKhanPM25() {
             const valEl = document.getElementById('pm25Value');
@@ -475,20 +489,199 @@
         }
         loadChiangKhanPM25();
 
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5YuzKIB_3SFq98_pVFjiC9A_XWJ9R52yhtm4-U-l9B6yaqP7cDfVOXDBmdUQnS4Sv/exec";
+        // Calendar State
+        let calYear = new Date().getFullYear();
+        let calMonth = new Date().getMonth();
+        let bookedRanges = [];
+        let pickedStart = '';
+        let pickedEnd = '';
+
+        function toISO(y, m, d) {
+            return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+
+        function isNightBooked(nightISO) {
+            return bookedRanges.some(r => nightISO >= r.checkIn && nightISO < r.checkOut);
+        }
+
+        function rangeHasBookedNight(startISO, endISO) {
+            const cur = new Date(startISO + 'T00:00:00');
+            const end = new Date(endISO + 'T00:00:00');
+            while (cur < end) {
+                const iso = cur.toISOString().slice(0, 10);
+                if (isNightBooked(iso)) return true;
+                cur.setDate(cur.getDate() + 1);
+            }
+            return false;
+        }
+
+        async function fetchBookedDates(roomName) {
+            const loadingEl = document.getElementById('calLoading');
+            loadingEl.textContent = 'กำลังโหลดตารางห้อง...';
+            try {
+                const url = `${SCRIPT_URL}?room=${encodeURIComponent(roomName)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                bookedRanges = (data && data.status === 'success' && Array.isArray(data.booked)) ? data.booked : [];
+                loadingEl.textContent = '';
+            } catch {
+                bookedRanges = [];
+                loadingEl.textContent = 'โหลดตารางไม่ได้ (ตรวจ doGet & Deploy)';
+            }
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const label = document.getElementById('calMonthLabel');
+            const hint = document.getElementById('calHint');
+            const monthNames = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+            label.textContent = `${monthNames[calMonth]} ${calYear + 543}`;
+
+            const firstDay = new Date(calYear, calMonth, 1).getDay();
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            const todayISO = new Date().toISOString().slice(0, 10);
+
+            grid.innerHTML = '';
+            for (let i = 0; i < firstDay; i++) {
+                grid.appendChild(document.createElement('div'));
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const iso = toISO(calYear, calMonth, d);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = d;
+
+                const isPast = iso < todayISO;
+                const isBooked = isNightBooked(iso);
+                const isSelected = (pickedStart && pickedEnd && iso >= pickedStart && iso <= pickedEnd) || iso === pickedStart;
+
+                btn.className = 'h-10 rounded-lg text-xs font-medium border transition ';
+                if (isPast) {
+                    btn.disabled = true;
+                    btn.className += 'bg-slate-50 text-slate-300 border-slate-100 cursor-not-allowed';
+                } else if (isBooked) {
+                    btn.disabled = true;
+                    btn.className += 'bg-rose-100 text-rose-700 border-rose-200 line-through cursor-not-allowed';
+                } else if (isSelected) {
+                    btn.className += 'bg-brand-700 text-white border-brand-700';
+                } else {
+                    btn.className += 'bg-emerald-50/70 text-emerald-900 border-emerald-200 hover:bg-emerald-100';
+                }
+
+                btn.addEventListener('click', () => {
+                    if (!pickedStart || (pickedStart && pickedEnd)) {
+                        pickedStart = iso;
+                        pickedEnd = '';
+                        document.getElementById('quickCheckIn').value = iso;
+                        document.getElementById('quickCheckOut').value = '';
+                        hint.textContent = `เลือกเช็คอิน ${iso} แล้ว — เลือกวันเช็คเอาท์ต่อ`;
+                    } else if (iso <= pickedStart) {
+                        pickedStart = iso;
+                        pickedEnd = '';
+                        document.getElementById('quickCheckIn').value = iso;
+                        document.getElementById('quickCheckOut').value = '';
+                    } else if (rangeHasBookedNight(pickedStart, iso)) {
+                        pickedStart = iso;
+                        pickedEnd = '';
+                        document.getElementById('quickCheckIn').value = iso;
+                        document.getElementById('quickCheckOut').value = '';
+                        hint.textContent = 'ช่วงที่เลือกมีวันไม่ว่างคั่นอยู่ ระบบรีเซ็ตวันเช็คอินให้ใหม่';
+                    } else {
+                        pickedEnd = iso;
+                        document.getElementById('quickCheckOut').value = iso;
+                        syncToBookingForm();
+                        hint.textContent = `เลือกช่วง ${pickedStart} ถึง ${pickedEnd} แล้ว (ว่างทุกคืน)`;
+                    }
+                    renderCalendar();
+                });
+
+                grid.appendChild(btn);
+            }
+        }
+
+        function syncToBookingForm() {
+            const room = document.getElementById('quickRoom').value;
+            document.getElementById('roomType').value = room;
+            if (document.getElementById('quickCheckIn').value) {
+                document.getElementById('checkIn').value = document.getElementById('quickCheckIn').value;
+            }
+            if (document.getElementById('quickCheckOut').value) {
+                document.getElementById('checkOut').value = document.getElementById('quickCheckOut').value;
+            }
+        }
+
+        document.getElementById('quickRoom').addEventListener('change', function() {
+            pickedStart = '';
+            pickedEnd = '';
+            document.getElementById('roomType').value = this.value;
+            fetchBookedDates(this.value);
+        });
+
+        document.getElementById('quickCheckIn').addEventListener('change', function() {
+            pickedStart = this.value;
+            pickedEnd = document.getElementById('quickCheckOut').value;
+            renderCalendar();
+        });
+
+        document.getElementById('quickCheckOut').addEventListener('change', function() {
+            pickedEnd = this.value;
+            renderCalendar();
+        });
+
+        document.getElementById('prevMonthBtn').addEventListener('click', () => {
+            calMonth--;
+            if (calMonth < 0) { calMonth = 11; calYear--; }
+            renderCalendar();
+        });
+
+        document.getElementById('nextMonthBtn').addEventListener('click', () => {
+            calMonth++;
+            if (calMonth > 11) { calMonth = 0; calYear++; }
+            renderCalendar();
+        });
+
+        document.getElementById('goBookingBtn').addEventListener('click', () => {
+            syncToBookingForm();
+            document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        document.getElementById('roomType').addEventListener('change', function() {
+            document.getElementById('quickRoom').value = this.value;
+            pickedStart = '';
+            pickedEnd = '';
+            fetchBookedDates(this.value);
+        });
 
         document.getElementById('bookingForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const btn = document.getElementById('submitBtn');
             const statusMsg = document.getElementById('statusMsg');
 
+            const roomType = document.getElementById('roomType').value;
+            const checkIn = document.getElementById('checkIn').value;
+            const checkOut = document.getElementById('checkOut').value;
+
+            if (checkOut <= checkIn) {
+                statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 block";
+                statusMsg.textContent = "วันเช็คเอาท์ต้องหลังวันเช็คอินอย่างน้อย 1 คืนครับ";
+                return;
+            }
+
+            if (roomType === document.getElementById('quickRoom').value && rangeHasBookedNight(checkIn, checkOut)) {
+                statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 block";
+                statusMsg.textContent = "ช่วงวันที่เลือกมีบางคืนถูกจองไปแล้ว กรุณาเลือกวันว่างจากปฏิทินด้านบน";
+                return;
+            }
+
             btn.disabled = true;
             btn.textContent = 'กำลังส่งข้อมูล...';
 
             const payload = {
-                roomType: document.getElementById('roomType').value,
-                checkIn: document.getElementById('checkIn').value,
-                checkOut: document.getElementById('checkOut').value,
+                roomType,
+                checkIn,
+                checkOut,
                 guestName: document.getElementById('guestName').value,
                 guestPhone: document.getElementById('guestPhone').value,
                 lineId: document.getElementById('lineId').value,
@@ -505,6 +698,9 @@
                 statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 block";
                 statusMsg.textContent = "ได้รับข้อมูลการจองแล้วครับ ทางที่พักจะติดต่อยืนยันห้องว่างโดยเร็ว";
                 this.reset();
+                pickedStart = '';
+                pickedEnd = '';
+                setTimeout(() => fetchBookedDates(roomType), 1200);
             } catch {
                 statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 block";
                 statusMsg.textContent = "ส่งไม่สำเร็จ กรุณาลองใหม่หรือโทร 092 695 9878";
@@ -513,6 +709,8 @@
                 btn.textContent = 'ส่งคำขอจองห้องพัก';
             }
         });
+
+        fetchBookedDates(document.getElementById('quickRoom').value);
     </script>
 </body>
 </html>
