@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เฮือน 9.5 เชียงคาน | ที่พักริมโขงอบอุ่น มีระดับ</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Prompt', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#ecfeff',
+                            100: '#cffafe',
+                            500: '#0694b4',
+                            600: '#0284a3',
+                            700: '#036985',
+                            900: '#0c4a5e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        body { padding-bottom: 76px; }
+        @media (min-width: 768px) { body { padding-bottom: 0; } }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 glass-card border-b border-sky-100/80 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+            <a href="#" class="flex items-center shrink-0 group">
+                <img src="logo.jpg" alt="เฮือน 9.5 เชียงคาน" class="h-14 sm:h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600">
+                <a href="#rooms" class="hover:text-brand-600 transition">5 ห้องพัก</a>
+                <a href="#amenities" class="hover:text-brand-600 transition">สิ่งอำนวยความสะดวก</a>
+                <a href="#chiangkhan-banner" class="hover:text-brand-600 transition">บรรยากาศเชียงคาน</a>
+                <a href="#booking" class="hover:text-brand-600 transition">จองห้องพัก</a>
+                <a href="#contact" class="hover:text-brand-600 transition">ติดต่อเรา</a>
+            </nav>
+
+            <div class="hidden md:flex items-center gap-2.5">
+                <a href="tel:0926959878" class="px-4 py-2.5 text-sm font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200/70 rounded-xl transition flex items-center gap-2">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>092 695 9878</span>
+                </a>
+                <a href="https://line.me/ti/p/~YOUR_LINE_ID" target="_blank" class="px-4 py-2.5 text-sm font-semibold text-white bg-emerald-500 hover:bg-emerald-600 rounded-xl shadow-sm transition flex items-center gap-2">
+                    <i class="fa-brands fa-line text-base"></i>
+                    <span>แอดไลน์</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Section 1: Hero Section -->
+    <section class="relative bg-gradient-to-br from-brand-50 via-white to-sky-100/80 overflow-hidden">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-20 grid md:grid-cols-2 gap-10 items-center">
+            <div class="space-y-6">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-sky-200 text-brand-700 text-xs font-medium shadow-sm">
+                        <i class="fa-solid fa-sparkles text-brand-500"></i> พักผ่อนสบาย มีระดับริมโขง • 5 ห้องพัก
+                    </span>
+
+                    <div id="pm25Badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-sky-200 text-xs font-medium shadow-sm text-slate-700" title="อัปเดตอัตโนมัติจากสถานีตรวจวัดใกล้เคียง อ.เชียงคาน">
+                        <span id="pm25Dot" class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+                        <span>PM2.5 เชียงคาน:</span>
+                        <strong id="pm25Value" class="text-brand-700">กำลังโหลด...</strong>
+                        <span id="pm25Status" class="text-[11px] text-slate-500"></span>
+                    </div>
+                </div>
+
+                <h1 class="text-4xl md:text-5xl font-bold text-slate-900 leading-tight tracking-tight">
+                    ยินดีต้อนรับสู่ <span class="text-brand-600">เฮือน 9.5</span>
+                </h1>
+                <p class="text-slate-600 text-base md:text-lg leading-relaxed">
+                    ที่พักโทนขาว-ฟ้าสุดละมุน สะอาด เงียบสงบ เป็นส่วนตัว มีทั้งหมด 5 ห้องพัก พร้อมต้อนรับคุณสู่เสน่ห์เชียงคานด้วยบริการที่อบอุ่นและใส่ใจทุกรายละเอียด
+                </p>
+
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <a href="#booking" class="px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-lg shadow-brand-600/20 transition flex items-center gap-2">
+                        <i class="fa-regular fa-calendar-check"></i> จองห้องพักตอนนี้
+                    </a>
+                    <a href="#rooms" class="px-6 py-3.5 rounded-xl bg-white hover:bg-sky-50 text-brand-700 border border-sky-200 font-semibold transition">
+                        ดูทั้ง 5 ห้องพัก
+                    </a>
+                </div>
+            </div>
+
+            <div class="relative">
+                <div class="aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-sky-100">
+                    <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=80"
+                         alt="ห้องพักเฮือน 9.5"
+                         class="w-full h-full object-cover">
+                </div>
+                <div class="absolute -bottom-4 -left-4 glass-card px-5 py-3.5 rounded-2xl shadow-xl border border-white flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider text-slate-500">Chiang Khan Signature</p>
+                        <p class="text-sm font-bold text-slate-900">สะอาด อบอุ่น เป็นกันเอง</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Amenities Section -->
+    <section id="amenities" class="py-12 bg-white border-y border-sky-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-5 text-center">
+                <div class="p-5 rounded-2xl bg-brand-50/60 border border-sky-100 hover:border-brand-300 transition">
+                    <i class="fa-solid fa-wifi text-2xl text-brand-600 mb-2.5"></i>
+                    <p class="font-semibold text-sm text-slate-800">ฟรี Wi-Fi ความเร็วสูง</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-brand-50/60 border border-sky-100 hover:border-brand-300 transition">
+                    <i class="fa-solid fa-square-parking text-2xl text-brand-600 mb-2.5"></i>
+                    <p class="font-semibold text-sm text-slate-800">ที่จอดรถสะดวกสบาย</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-brand-50/60 border border-sky-100 hover:border-brand-300 transition">
+                    <i class="fa-solid fa-snowflake text-2xl text-brand-600 mb-2.5"></i>
+                    <p class="font-semibold text-sm text-slate-800">เครื่องปรับอากาศทุกห้อง</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-brand-50/60 border border-sky-100 hover:border-brand-300 transition">
+                    <i class="fa-solid fa-shield-halved text-2xl text-brand-600 mb-2.5"></i>
+                    <p class="font-semibold text-sm text-slate-800">ระบบความปลอดภัย</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Banner Background + Overlay Text -->
+    <section id="chiangkhan-banner" class="relative py-20 md:py-28 overflow-hidden">
+        <img src="banner.png" alt="บรรยากาศเชียงคาน ริมโขง" class="absolute inset-0 w-full h-full object-cover object-center">
+        <div class="absolute inset-0 bg-gradient-to-r from-brand-900/80 via-brand-900/55 to-slate-900/45"></div>
+
+        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="max-w-2xl glass-card rounded-3xl p-7 sm:p-10 shadow-2xl border border-white/60">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-600/10 text-brand-700 text-xs font-semibold mb-4">
+                    <i class="fa-solid fa-location-dot"></i> อ.เชียงคาน จ.เลย
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 leading-snug">
+                    ตื่นรับลมเย็นริมโขง <span class="text-brand-600">ในสไตล์ที่เรียบหรู</span>
+                </h2>
+                <p class="text-slate-700 text-sm sm:text-base mt-3 leading-relaxed">
+                    เดินเที่ยวถนนคนเดิน ใส่บาตรยามเช้า และกลับมาพักผ่อนในห้องที่คัดสรรความสบายไว้อย่างลงตัว ที่ <strong>เฮือน 9.5</strong>
+                </p>
+                <div class="mt-6 flex flex-wrap items-center gap-3">
+                    <a href="#booking" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-md transition">
+                        สำรองห้องพักล่วงหน้า
+                    </a>
+                    <a href="tel:0926959878" class="px-5 py-2.5 rounded-xl bg-white hover:bg-brand-50 text-brand-700 border border-sky-200 text-sm font-semibold transition">
+                        <i class="fa-solid fa-phone mr-1.5"></i> 092 695 9878
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5 Rooms Section -->
+    <section id="rooms" class="py-16 max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-semibold uppercase tracking-widest text-brand-600">5 Rooms Available</span>
+            <h2 class="text-3xl font-bold text-slate-900 mt-1">ห้องพักทั้ง 5 ห้องของเฮือน 9.5</h2>
+            <p class="text-slate-600 mt-2">ดูราคาและสิ่งอำนวยความสะดวกด้านล่างของการ์ดแต่ละห้อง แล้วกดเลือกห้องเพื่อจองได้ทันที</p>
+        </div>
+
+        <div id="roomsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+    </section>
+
+    <!-- Booking Form Section -->
+    <section id="booking" class="py-16 bg-gradient-to-b from-sky-50 to-white border-t border-sky-100">
+        <div class="max-w-2xl mx-auto px-4 sm:px-6">
+            <div class="bg-white rounded-3xl shadow-xl border border-sky-100 p-6 md:p-9">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold text-slate-900">แบบฟอร์มจองห้องพัก</h2>
+                    <p class="text-sm text-slate-500 mt-1">กรอกข้อมูลด้านล่าง เพื่อให้ทางที่พักติดต่อยืนยันห้องว่าง</p>
+                </div>
+
+                <form id="bookingForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">เลือกห้องพัก (1 - 5)</label>
+                        <select id="roomType" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50"></select>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">วันที่เช็คอิน</label>
+                            <input type="date" id="checkIn" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">วันที่เช็คเอาท์</label>
+                            <input type="date" id="checkOut" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50">
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อ - นามสกุล</label>
+                            <input type="text" id="guestName" placeholder="เช่น คุณสมชาย ใจดี" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">เบอร์โทรศัพท์</label>
+                            <input type="tel" id="guestPhone" placeholder="092 695 9878" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">LINE ID (ถ้ามี)</label>
+                        <input type="text" id="lineId" placeholder="เพื่อความสะดวกในการส่งรูปและแผนที่" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">หมายเหตุเพิ่มเติม</label>
+                        <textarea id="note" rows="2" placeholder="เช่น เวลาเข้าพักโดยประมาณ" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50"></textarea>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-lg shadow-brand-600/20 transition">
+                        ส่งคำขอจองห้องพัก
+                    </button>
+
+                    <div id="statusMsg" class="hidden text-center text-sm p-3 rounded-xl"></div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Contact -->
+    <footer id="contact" class="bg-brand-900 text-sky-100 py-11">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center md:text-left grid md:grid-cols-2 gap-6 items-center">
+            <div>
+                <h3 class="text-xl font-bold text-white">เฮือน 9.5 เชียงคาน</h3>
+                <p class="text-sm text-sky-200 mt-1">สอบถามข้อมูลเพิ่มเติม หรือจองห้องพักได้ทุกวัน</p>
+            </div>
+            <div class="flex flex-wrap justify-center md:justify-end gap-3">
+                <a href="tel:0926959878" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition">
+                    <i class="fa-solid fa-phone mr-1.5"></i> 092 695 9878
+                </a>
+                <a href="https://line.me/ti/p/~YOUR_LINE_ID" target="_blank" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold transition">
+                    <i class="fa-brands fa-line mr-1.5"></i> แอดไลน์เลย
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Sticky Bottom Bar -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 z-50 glass-card border-t border-sky-100 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-3 py-2 grid grid-cols-3 gap-2">
+        <a href="tel:0926959878" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-brand-50 text-brand-700 text-[11px] font-semibold">
+            <i class="fa-solid fa-phone text-sm mb-0.5"></i> 092 695 9878
+        </a>
+        <a href="https://line.me/ti/p/~YOUR_LINE_ID" target="_blank" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-500 text-white text-[11px] font-semibold">
+            <i class="fa-brands fa-line text-sm mb-0.5"></i> แอดไลน์
+        </a>
+        <a href="#booking" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-brand-600 text-white text-[11px] font-semibold">
+            <i class="fa-regular fa-calendar-check text-sm mb-0.5"></i> จองเลย
+        </a>
+    </div>
+
+    <script>
+        // ข้อมูลทั้ง 5 ห้องพัก (แก้ชื่อ ราคา รูป และสิ่งอำนวยความสะดวกได้ตรงนี้)
+        const ROOMS = [
+            {
+                name: 'ห้อง 1 • เฮือน 9.5',
+                guests: 'พักได้ 2 ท่าน • เตียง 6 ฟุต',
+                price: '฿xxx',
+                image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80',
+                amenities: ['แอร์ + พัดลม', 'ทีวี + ตู้เย็น', 'น้ำอุ่น + น้ำดื่มฟรี']
+            },
+            {
+                name: 'ห้อง 2 • เฮือน 9.5',
+                guests: 'พักได้ 2 ท่าน • เตียง 6 ฟุต',
+                price: '฿xxx',
+                image: 'https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=800&q=80',
+                amenities: ['แอร์ + พัดลม', 'ทีวี + ตู้เย็น', 'น้ำอุ่น + น้ำดื่มฟรี']
+            },
+            {
+                name: 'ห้อง 3 • เฮือน 9.5',
+                guests: 'พักได้ 2 ท่าน • เตียงคู่',
+                price: '฿xxx',
+                image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80',
+                amenities: ['แอร์ + พัดลม', 'ทีวี + ตู้เย็น', 'น้ำอุ่น + ไดร์เป่าผม']
+            },
+            {
+                name: 'ห้อง 4 • เฮือน 9.5',
+                guests: 'พักได้ 2-3 ท่าน • ห้องกว้าง',
+                price: '฿xxx',
+                image: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80',
+                amenities: ['แอร์ + พัดลม', 'ทีวี + ตู้เย็น', 'ที่จอดรถหน้าห้อง']
+            },
+            {
+                name: 'ห้อง 5 • เฮือน 9.5',
+                guests: 'พักได้ 4 ท่าน • ห้องครอบครัว',
+                price: '฿x,xxx',
+                image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80',
+                amenities: ['แอร์ + พัดลม', 'ทีวี + ตู้เย็น', 'เหมาะกับครอบครัว/กลุ่ม']
+            }
+        ];
+
+        function renderRooms() {
+            const grid = document.getElementById('roomsGrid');
+            const select = document.getElementById('roomType');
+
+            grid.innerHTML = ROOMS.map((room) => `
+                <article class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl border border-sky-100 transition flex flex-col">
+                    <div class="h-52 overflow-hidden bg-sky-100">
+                        <img src="${room.image}" alt="${room.name}" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-lg font-bold text-slate-900">${room.name}</h3>
+                        <p class="text-sm text-slate-500 mt-1">${room.guests}</p>
+
+                        <!-- ราคา + สิ่งอำนวยความสะดวกด้านล่าง -->
+                        <div class="mt-auto pt-4 border-t border-slate-100 space-y-3">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-xs text-slate-500">ราคาเริ่มต้น</span>
+                                <div>
+                                    <span class="text-2xl font-bold text-brand-600">${room.price}</span>
+                                    <span class="text-xs text-slate-500"> / คืน</span>
+                                </div>
+                            </div>
+
+                            <ul class="text-xs text-slate-600 space-y-1.5 bg-brand-50/60 border border-sky-100 rounded-2xl p-3">
+                                ${room.amenities.map((item) => `
+                                    <li class="flex items-center gap-2">
+                                        <i class="fa-solid fa-check text-brand-500"></i>
+                                        <span>${item}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+
+                            <button type="button" onclick="selectRoom('${room.name.replace(/'/g, "\\'")}')" class="w-full py-2.5 text-sm font-semibold rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-600 hover:text-white transition">
+                                เลือกห้องนี้
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            select.innerHTML = ROOMS.map((room) => `<option value="${room.name}">${room.name}</option>`).join('');
+        }
+        renderRooms();
+
+        function selectRoom(roomName) {
+            document.getElementById('roomType').value = roomName;
+            document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ดึงค่า PM2.5 อ.เชียงคาน แบบ Real-time (Open-Meteo Air Quality API)
+        async function loadChiangKhanPM25() {
+            const valEl = document.getElementById('pm25Value');
+            const statusEl = document.getElementById('pm25Status');
+            const dotEl = document.getElementById('pm25Dot');
+
+            try {
+                const url = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=17.8936&longitude=101.6594&current=pm2_5&timezone=Asia%2FBangkok';
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('API error');
+                const data = await res.json();
+                const pm25 = Number(data?.current?.pm2_5);
+                if (Number.isNaN(pm25)) throw new Error('Invalid PM2.5');
+
+                valEl.textContent = `${pm25.toFixed(1)} µg/m³`;
+                if (pm25 <= 25) {
+                    statusEl.textContent = '(อากาศดี)';
+                    dotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                } else if (pm25 <= 37.5) {
+                    statusEl.textContent = '(ปานกลาง)';
+                    dotEl.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                } else {
+                    statusEl.textContent = '(เริ่มมีผล)';
+                    dotEl.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+                }
+            } catch (err) {
+                valEl.textContent = 'ไม่พร้อมชั่วคราว';
+                statusEl.textContent = '';
+                dotEl.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+            }
+        }
+        loadChiangKhanPM25();
+
+        // ตั้งค่า URL ของ Google Apps Script Web App ตรงนี้เมื่อนำไปใช้งานจริง
+        const SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
+
+        document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMsg');
+
+            btn.disabled = true;
+            btn.textContent = 'กำลังส่งข้อมูล...';
+
+            const payload = {
+                roomType: document.getElementById('roomType').value,
+                checkIn: document.getElementById('checkIn').value,
+                checkOut: document.getElementById('checkOut').value,
+                guestName: document.getElementById('guestName').value,
+                guestPhone: document.getElementById('guestPhone').value,
+                lineId: document.getElementById('lineId').value,
+                note: document.getElementById('note').value
+            };
+
+            if (SCRIPT_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+                setTimeout(() => {
+                    statusMsg.className = "text-center text-sm p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 block";
+                    statusMsg.textContent = "ส่งคำขอจองเรียบร้อยแล้ว (โหมดทดสอบ: อย่าลืมนำ URL ของ Google Apps Script มาใส่ในโค้ด)";
+                    this.reset();
+                    btn.disabled = false;
+                    btn.textContent = 'ส่งคำขอจองห้องพัก';
+                }, 600);
+                return;
+            }
+
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                statusMsg.className = "text-center text-sm p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 block";
+                statusMsg.textContent = "ได้รับข้อมูลการจองแล้วครับ ทางที่พักจะรีบติดต่อกลับเพื่อยืนยันห้องว่าง";
+                this.reset();
+            } catch (error) {
+                statusMsg.className = "text-center text-sm p-3 rounded-xl bg-red-50 text-red-700 border border-red-200 block";
+                statusMsg.textContent = "เกิดข้อผิดพลาด กรุณาลองใหม่หรือโทร 092 695 9878 โดยตรงครับ";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'ส่งคำขอจองห้องพัก';
+            }
+        });
+    </script>
+</body>
+</html>
