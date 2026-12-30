@@ -108,11 +108,11 @@
         </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 p-5 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+        <main class="flex-1 p-5 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 id="pageTitle" class="text-2xl font-semibold text-brand-900">รายการจองห้องพัก</h1>
-                    <p class="text-xs text-slate-500 mt-0.5">คลิกที่รายการจองเพื่อดูรายละเอียดและโทรติดต่อลูกค้าได้ทันที</p>
+                    <p class="text-xs text-slate-500 mt-0.5">ดูรวมทุกห้องหรือแยกดูทีละห้อง • คลิกที่แถวเพื่อดูรายละเอียดและโทรติดต่อ</p>
                 </div>
                 <button type="button" onclick="refreshAll()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-600 text-xs font-medium text-brand-700 transition flex items-center gap-2">
                     <i class="fa-solid fa-rotate-right"></i> รีเฟรชข้อมูล
@@ -120,7 +120,7 @@
             </div>
 
             <!-- Tab 1: Bookings -->
-            <section id="tab-bookings" class="space-y-6">
+            <section id="tab-bookings" class="space-y-5">
                 <!-- Stats -->
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
                     <div class="bg-white border border-slate-200 rounded-2xl p-5">
@@ -137,26 +137,55 @@
                     </div>
                 </div>
 
-                <!-- Filter & Search Bar -->
-                <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- Room Tabs & Search -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <div id="roomFilterBar" class="flex flex-wrap gap-2"></div>
-                        <div class="relative sm:w-64 shrink-0">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input type="text" id="bookingSearch" oninput="renderBookings()" placeholder="ค้นหาชื่อลูกค้า / เบอร์โทร..."
-                                   class="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:border-brand-600">
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex-1 sm:w-64">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" id="bookingSearch" oninput="renderBookings()" placeholder="ค้นหาชื่อ / เบอร์โทร / LINE..."
+                                       class="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:border-brand-600">
+                            </div>
+                            <select id="statusFilter" onchange="renderBookings()" class="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50 focus:outline-none focus:border-brand-600">
+                                <option value="ALL">ทุกสถานะ</option>
+                                <option value="UNREAD">ยังไม่อ่าน</option>
+                                <option value="READ">อ่านแล้ว</option>
+                            </select>
                         </div>
                     </div>
                 </div>
 
-                <!-- Booking List -->
+                <!-- Professional Booking Table -->
                 <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                        <h2 id="listHeading" class="text-sm font-semibold text-brand-900">รายการจองล่าสุด</h2>
-                        <span id="filteredCount" class="text-xs text-slate-500">0 รายการ</span>
+                    <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 id="listHeading" class="text-sm font-semibold text-brand-900">ตารางรายการจอง (รวมทุกห้อง)</h2>
+                            <p id="listSubheading" class="text-[11px] text-slate-400 mt-0.5">คลิกที่แถวใดก็ได้เพื่อเปิดรายละเอียด</p>
+                        </div>
+                        <span id="filteredCount" class="text-xs font-medium text-brand-700 bg-brand-50 border border-brand-100 px-3 py-1 rounded-full">0 รายการ</span>
                     </div>
-                    <div id="bookingList" class="divide-y divide-slate-100 text-sm">
-                        <p class="p-8 text-center text-xs text-slate-400">กำลังโหลดข้อมูล...</p>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4 whitespace-nowrap">ห้องพัก</th>
+                                    <th class="py-3.5 px-4 whitespace-nowrap">ช่วงเข้าพัก</th>
+                                    <th class="py-3.5 px-4 whitespace-nowrap text-center">คืน</th>
+                                    <th class="py-3.5 px-4 whitespace-nowrap">ชื่อผู้จอง</th>
+                                    <th class="py-3.5 px-4 whitespace-nowrap">เบอร์โทร</th>
+                                    <th class="py-3.5 px-4 whitespace-nowrap">LINE ID</th>
+                                    <th class="py-3.5 px-4 whitespace-nowrap text-center">สถานะ</th>
+                                    <th class="py-3.5 px-4 whitespace-nowrap text-right">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookingTableBody" class="divide-y divide-slate-100">
+                                <tr>
+                                    <td colspan="8" class="py-10 text-center text-xs text-slate-400">กำลังโหลดข้อมูล...</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </section>
@@ -410,17 +439,17 @@
             const makeBtn = (key, label, count) => {
                 const active = activeRoomFilter === key;
                 return `<button type="button" onclick="setRoomFilter('${key.replace(/'/g, "\\'")}')"
-                    class="px-3.5 py-1.5 rounded-full text-xs font-medium transition border flex items-center gap-1.5 ${
+                    class="px-3.5 py-2 rounded-xl text-xs font-medium transition border flex items-center gap-2 ${
                         active
                             ? 'bg-brand-900 text-white border-brand-900 shadow-sm'
                             : 'bg-white text-slate-600 border-slate-200 hover:border-brand-500 hover:text-brand-700'
                     }">
                     <span>${label}</span>
-                    <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${count}</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${count}</span>
                 </button>`;
             };
 
-            const buttons = [makeBtn('ALL', 'ทั้งหมด', totalCount)];
+            const buttons = [makeBtn('ALL', 'รวมทุกห้อง', totalCount)];
             ROOMS.forEach((r, idx) => {
                 const count = allBookings.filter(b => b.roomType === r).length;
                 buttons.push(makeBtn(r, `ห้อง ${idx + 1}`, count));
@@ -441,12 +470,23 @@
             return String(note || '').replace('[NEW]', '').trim() || '-';
         }
 
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function renderBookings() {
-            const box = document.getElementById('bookingList');
+            const tbody = document.getElementById('bookingTableBody');
             const search = (document.getElementById('bookingSearch').value || '').trim().toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
 
             const filtered = allBookings.filter(b => {
                 if (activeRoomFilter !== 'ALL' && b.roomType !== activeRoomFilter) return false;
+                if (statusFilter === 'UNREAD' && !b.unread) return false;
+                if (statusFilter === 'READ' && b.unread) return false;
                 if (search) {
                     const hay = `${b.roomType} ${b.guestName} ${b.guestPhone} ${b.lineId} ${b.checkIn} ${b.checkOut}`.toLowerCase();
                     if (!hay.includes(search)) return false;
@@ -454,40 +494,58 @@
                 return true;
             });
 
-            document.getElementById('listHeading').textContent = activeRoomFilter === 'ALL' ? 'รายการจองทั้งหมด' : `รายการจอง: ${activeRoomFilter}`;
+            document.getElementById('listHeading').textContent =
+                activeRoomFilter === 'ALL' ? 'ตารางรายการจอง (รวมทุกห้อง)' : `ตารางรายการจอง: ${activeRoomFilter}`;
             document.getElementById('filteredCount').textContent = `${filtered.length} รายการ`;
 
             if (!filtered.length) {
-                box.innerHTML = '<p class="p-10 text-center text-xs text-slate-400">ไม่พบรายการจองในตัวกรองนี้</p>';
+                tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-xs text-slate-400">ไม่พบรายการจองในตัวกรองนี้</td></tr>';
                 return;
             }
 
-            box.innerHTML = filtered.map(b => `
-                <div onclick="openDetailModal(${b.row})"
-                     class="p-5 flex flex-wrap items-center justify-between gap-4 cursor-pointer transition hover:bg-slate-50 ${b.unread ? 'bg-brand-50/70' : 'bg-white'}">
-                    <div class="space-y-1.5 min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-semibold text-brand-900">${b.roomType}</span>
-                            ${b.unread ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">ใหม่</span>' : ''}
-                            <span class="text-[11px] font-medium text-brand-700 bg-brand-50 border border-brand-100 px-2 py-0.5 rounded-full">${calcNights(b.checkIn, b.checkOut)}</span>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-                            <span><i class="fa-regular fa-calendar mr-1.5 text-brand-600"></i>${b.checkIn} → ${b.checkOut}</span>
-                            <span><i class="fa-regular fa-user mr-1.5 text-brand-600"></i>${b.guestName || '-'}</span>
-                            <span class="font-medium text-slate-800"><i class="fa-solid fa-phone mr-1.5 text-emerald-600"></i>${b.guestPhone || '-'}</span>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
-                        ${b.guestPhone ? `<a href="tel:${String(b.guestPhone).replace(/\s+/g, '')}" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-medium transition"><i class="fa-solid fa-phone mr-1"></i>โทร</a>` : ''}
-                        ${b.unread
-                            ? `<button type="button" onclick="markRead(${b.row})" class="px-3.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-900 text-white text-xs font-medium transition">รับทราบแล้ว</button>`
-                            : `<span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">อ่านแล้ว</span>`}
-                        <button type="button" onclick="openDetailModal(${b.row})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs transition" title="ดูรายละเอียด">
-                            <i class="fa-solid fa-chevron-right"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
+            tbody.innerHTML = filtered.map(b => {
+                const phoneClean = String(b.guestPhone || '').replace(/\s+/g, '');
+                return `
+                    <tr onclick="openDetailModal(${b.row})"
+                        class="cursor-pointer transition hover:bg-sky-50/70 ${b.unread ? 'bg-brand-50/60 font-medium' : 'bg-white'}">
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 font-semibold text-brand-900">
+                                ${escapeHtml(b.roomType)}
+                                ${b.unread ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-600 text-white">ใหม่</span>' : ''}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-700">
+                            ${escapeHtml(b.checkIn)} <span class="text-slate-400 mx-1">→</span> ${escapeHtml(b.checkOut)}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-center text-xs text-brand-700 font-semibold">
+                            ${calcNights(b.checkIn, b.checkOut)}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-slate-900">
+                            ${escapeHtml(b.guestName || '-')}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-slate-800 tabular-nums">
+                            ${escapeHtml(b.guestPhone || '-')}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-500">
+                            ${escapeHtml(b.lineId || '-')}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-center">
+                            ${b.unread
+                                ? '<span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">ยังไม่อ่าน</span>'
+                                : '<span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">อ่านแล้ว</span>'}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-right" onclick="event.stopPropagation()">
+                            <div class="inline-flex items-center gap-1.5">
+                                ${phoneClean ? `<a href="tel:${escapeHtml(phoneClean)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-medium transition" title="โทรออก"><i class="fa-solid fa-phone"></i></a>` : ''}
+                                ${b.unread
+                                    ? `<button type="button" onclick="markRead(${b.row})" class="px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-900 text-white text-xs font-medium transition">รับทราบ</button>`
+                                    : ''}
+                                <button type="button" onclick="openDetailModal(${b.row})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">ดู</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function openDetailModal(rowId) {
@@ -548,7 +606,6 @@
                 const data = await res.json();
                 const rawList = (data.status === 'success' && Array.isArray(data.bookings)) ? data.bookings : [];
 
-                // กรองแถวว่างที่ไม่มีห้องพักหรือไม่มีวันเช็คอินออกอัตโนมัติ
                 allBookings = rawList.filter(b => String(b.roomType || '').trim() !== '' && String(b.checkIn || '').trim() !== '');
                 const unread = allBookings.filter(b => b.unread);
 
