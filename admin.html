@@ -112,7 +112,7 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 id="pageTitle" class="text-2xl font-semibold text-brand-900">รายการจองห้องพัก</h1>
-                    <p class="text-xs text-slate-500 mt-0.5">เชื่อมต่อข้อมูลเรียลไทม์จาก Google Sheet</p>
+                    <p class="text-xs text-slate-500 mt-0.5">คลิกที่รายการจองเพื่อดูรายละเอียดและโทรติดต่อลูกค้าได้ทันที</p>
                 </div>
                 <button type="button" onclick="refreshAll()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-600 text-xs font-medium text-brand-700 transition flex items-center gap-2">
                     <i class="fa-solid fa-rotate-right"></i> รีเฟรชข้อมูล
@@ -121,6 +121,7 @@
 
             <!-- Tab 1: Bookings -->
             <section id="tab-bookings" class="space-y-6">
+                <!-- Stats -->
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
                     <div class="bg-white border border-slate-200 rounded-2xl p-5">
                         <p class="text-xs text-slate-500">การจองทั้งหมด</p>
@@ -136,9 +137,23 @@
                     </div>
                 </div>
 
-                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+                <!-- Filter & Search Bar -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div id="roomFilterBar" class="flex flex-wrap gap-2"></div>
+                        <div class="relative sm:w-64 shrink-0">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="bookingSearch" oninput="renderBookings()" placeholder="ค้นหาชื่อลูกค้า / เบอร์โทร..."
+                                   class="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:border-brand-600">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking List -->
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                        <h2 class="text-sm font-semibold text-brand-900">รายการจองล่าสุด</h2>
+                        <h2 id="listHeading" class="text-sm font-semibold text-brand-900">รายการจองล่าสุด</h2>
+                        <span id="filteredCount" class="text-xs text-slate-500">0 รายการ</span>
                     </div>
                     <div id="bookingList" class="divide-y divide-slate-100 text-sm">
                         <p class="p-8 text-center text-xs text-slate-400">กำลังโหลดข้อมูล...</p>
@@ -187,6 +202,78 @@
         </main>
     </div>
 
+    <!-- Booking Detail Modal -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeDetailModal()">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative space-y-5">
+            <button type="button" onclick="closeDetailModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="space-y-1 pr-8">
+                <div class="flex items-center gap-2">
+                    <span id="modalRoomBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-brand-100 text-brand-900"></span>
+                    <span id="modalUnreadBadge" class="hidden text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white">ใหม่</span>
+                </div>
+                <h3 id="modalGuestName" class="text-xl font-semibold text-slate-900 pt-1"></h3>
+                <p id="modalBookedAt" class="text-[11px] text-slate-400"></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-100 rounded-2xl p-4 text-xs">
+                <div>
+                    <p class="text-slate-400">วันเช็คอิน</p>
+                    <p id="modalCheckIn" class="font-semibold text-slate-900 text-sm mt-0.5"></p>
+                </div>
+                <div>
+                    <p class="text-slate-400">วันเช็คเอาท์</p>
+                    <p id="modalCheckOut" class="font-semibold text-slate-900 text-sm mt-0.5"></p>
+                </div>
+                <div class="col-span-2 pt-2 border-t border-slate-200/70 flex items-center justify-between">
+                    <span class="text-slate-500">จำนวนคืนที่เข้าพัก</span>
+                    <span id="modalNights" class="font-semibold text-brand-700"></span>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-sm">
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200">
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-slate-400">เบอร์โทรศัพท์</p>
+                        <p id="modalPhone" class="font-semibold text-slate-900 truncate"></p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="copyModalPhone()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 transition">
+                            <i class="fa-regular fa-copy mr-1"></i>คัดลอก
+                        </button>
+                        <a id="modalCallBtn" href="#" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white transition">
+                            <i class="fa-solid fa-phone mr-1"></i>โทร
+                        </a>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200">
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-slate-400">LINE ID</p>
+                        <p id="modalLineId" class="font-medium text-slate-800 truncate"></p>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                    <p class="text-[11px] text-slate-400 mb-1">หมายเหตุจากลูกค้า</p>
+                    <p id="modalNote" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line"></p>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" id="modalMarkReadBtn" class="hidden px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-900 text-white text-xs font-semibold transition">
+                    <i class="fa-solid fa-check mr-1.5"></i>รับทราบแล้ว (ทำเครื่องหมายว่าอ่านแล้ว)
+                </button>
+                <button type="button" onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+            <p id="modalCopyToast" class="text-center text-[11px] text-emerald-700 h-3"></p>
+        </div>
+    </div>
+
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5YuzKIB_3SFq98_pVFjiC9A_XWJ9R52yhtm4-U-l9B6yaqP7cDfVOXDBmdUQnS4Sv/exec";
         const ROOMS = [
@@ -197,9 +284,12 @@
             "ห้อง 5 • เฮือน 9.5"
         ];
 
+        let allBookings = [];
+        let activeRoomFilter = 'ALL';
         let allImages = {};
         let lastUnreadCount = 0;
         let selectedDims = '';
+        let currentModalPhone = '';
 
         async function postToScript(payload, timeoutMs = 25000) {
             const controller = new AbortController();
@@ -219,7 +309,6 @@
                     return { status: res.ok ? 'success' : 'error', raw: text };
                 }
             } catch (err) {
-                // Fallback เฉพาะกรณี CORS/redirect ตัดการอ่าน response แต่คำขออาจถึงเซิร์ฟเวอร์แล้ว
                 await fetch(SCRIPT_URL, {
                     method: 'POST',
                     mode: 'no-cors',
@@ -308,14 +397,162 @@
             } catch {}
         }
 
+        function setRoomFilter(roomKey) {
+            activeRoomFilter = roomKey;
+            renderFilterBar();
+            renderBookings();
+        }
+
+        function renderFilterBar() {
+            const bar = document.getElementById('roomFilterBar');
+            const totalCount = allBookings.length;
+
+            const makeBtn = (key, label, count) => {
+                const active = activeRoomFilter === key;
+                return `<button type="button" onclick="setRoomFilter('${key.replace(/'/g, "\\'")}')"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-medium transition border flex items-center gap-1.5 ${
+                        active
+                            ? 'bg-brand-900 text-white border-brand-900 shadow-sm'
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-brand-500 hover:text-brand-700'
+                    }">
+                    <span>${label}</span>
+                    <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${count}</span>
+                </button>`;
+            };
+
+            const buttons = [makeBtn('ALL', 'ทั้งหมด', totalCount)];
+            ROOMS.forEach((r, idx) => {
+                const count = allBookings.filter(b => b.roomType === r).length;
+                buttons.push(makeBtn(r, `ห้อง ${idx + 1}`, count));
+            });
+            bar.innerHTML = buttons.join('');
+        }
+
+        function calcNights(checkIn, checkOut) {
+            if (!checkIn || !checkOut) return '-';
+            const d1 = new Date(checkIn + 'T00:00:00');
+            const d2 = new Date(checkOut + 'T00:00:00');
+            if (isNaN(d1) || isNaN(d2)) return '-';
+            const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+            return diff > 0 ? `${diff} คืน` : '-';
+        }
+
+        function cleanNote(note) {
+            return String(note || '').replace('[NEW]', '').trim() || '-';
+        }
+
+        function renderBookings() {
+            const box = document.getElementById('bookingList');
+            const search = (document.getElementById('bookingSearch').value || '').trim().toLowerCase();
+
+            const filtered = allBookings.filter(b => {
+                if (activeRoomFilter !== 'ALL' && b.roomType !== activeRoomFilter) return false;
+                if (search) {
+                    const hay = `${b.roomType} ${b.guestName} ${b.guestPhone} ${b.lineId} ${b.checkIn} ${b.checkOut}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('listHeading').textContent = activeRoomFilter === 'ALL' ? 'รายการจองทั้งหมด' : `รายการจอง: ${activeRoomFilter}`;
+            document.getElementById('filteredCount').textContent = `${filtered.length} รายการ`;
+
+            if (!filtered.length) {
+                box.innerHTML = '<p class="p-10 text-center text-xs text-slate-400">ไม่พบรายการจองในตัวกรองนี้</p>';
+                return;
+            }
+
+            box.innerHTML = filtered.map(b => `
+                <div onclick="openDetailModal(${b.row})"
+                     class="p-5 flex flex-wrap items-center justify-between gap-4 cursor-pointer transition hover:bg-slate-50 ${b.unread ? 'bg-brand-50/70' : 'bg-white'}">
+                    <div class="space-y-1.5 min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-semibold text-brand-900">${b.roomType}</span>
+                            ${b.unread ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">ใหม่</span>' : ''}
+                            <span class="text-[11px] font-medium text-brand-700 bg-brand-50 border border-brand-100 px-2 py-0.5 rounded-full">${calcNights(b.checkIn, b.checkOut)}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                            <span><i class="fa-regular fa-calendar mr-1.5 text-brand-600"></i>${b.checkIn} → ${b.checkOut}</span>
+                            <span><i class="fa-regular fa-user mr-1.5 text-brand-600"></i>${b.guestName || '-'}</span>
+                            <span class="font-medium text-slate-800"><i class="fa-solid fa-phone mr-1.5 text-emerald-600"></i>${b.guestPhone || '-'}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
+                        ${b.guestPhone ? `<a href="tel:${String(b.guestPhone).replace(/\s+/g, '')}" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-medium transition"><i class="fa-solid fa-phone mr-1"></i>โทร</a>` : ''}
+                        ${b.unread
+                            ? `<button type="button" onclick="markRead(${b.row})" class="px-3.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-900 text-white text-xs font-medium transition">รับทราบแล้ว</button>`
+                            : `<span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">อ่านแล้ว</span>`}
+                        <button type="button" onclick="openDetailModal(${b.row})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs transition" title="ดูรายละเอียด">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openDetailModal(rowId) {
+            const b = allBookings.find(x => x.row === rowId);
+            if (!b) return;
+            currentModalPhone = String(b.guestPhone || '').trim();
+
+            document.getElementById('modalRoomBadge').textContent = b.roomType;
+            document.getElementById('modalUnreadBadge').classList.toggle('hidden', !b.unread);
+            document.getElementById('modalGuestName').textContent = b.guestName || 'ไม่ระบุชื่อ';
+            document.getElementById('modalBookedAt').textContent = b.bookedAt ? `ส่งคำขอเมื่อ: ${b.bookedAt}` : '';
+            document.getElementById('modalCheckIn').textContent = b.checkIn || '-';
+            document.getElementById('modalCheckOut').textContent = b.checkOut || '-';
+            document.getElementById('modalNights').textContent = calcNights(b.checkIn, b.checkOut);
+            document.getElementById('modalPhone').textContent = currentModalPhone || '-';
+            document.getElementById('modalLineId').textContent = b.lineId || '-';
+            document.getElementById('modalNote').textContent = cleanNote(b.note);
+            document.getElementById('modalCopyToast').textContent = '';
+
+            const callBtn = document.getElementById('modalCallBtn');
+            if (currentModalPhone) {
+                callBtn.href = `tel:${currentModalPhone.replace(/\s+/g, '')}`;
+                callBtn.classList.remove('pointer-events-none', 'opacity-40');
+            } else {
+                callBtn.href = '#';
+                callBtn.classList.add('pointer-events-none', 'opacity-40');
+            }
+
+            const markBtn = document.getElementById('modalMarkReadBtn');
+            if (b.unread) {
+                markBtn.classList.remove('hidden');
+                markBtn.onclick = async () => {
+                    await markRead(b.row);
+                    closeDetailModal();
+                };
+            } else {
+                markBtn.classList.add('hidden');
+            }
+
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        function copyModalPhone() {
+            if (!currentModalPhone) return;
+            if (navigator.clipboard) navigator.clipboard.writeText(currentModalPhone);
+            const toast = document.getElementById('modalCopyToast');
+            toast.textContent = `คัดลอกเบอร์ ${currentModalPhone} แล้ว`;
+            setTimeout(() => { toast.textContent = ''; }, 2200);
+        }
+
         async function loadBookings() {
             try {
                 const res = await fetch(`${SCRIPT_URL}?action=getBookings&t=${Date.now()}`);
                 const data = await res.json();
-                const list = (data.status === 'success' && Array.isArray(data.bookings)) ? data.bookings : [];
-                const unread = list.filter(b => b.unread);
+                const rawList = (data.status === 'success' && Array.isArray(data.bookings)) ? data.bookings : [];
 
-                document.getElementById('statTotal').textContent = list.length;
+                // กรองแถวว่างที่ไม่มีห้องพักหรือไม่มีวันเช็คอินออกอัตโนมัติ
+                allBookings = rawList.filter(b => String(b.roomType || '').trim() !== '' && String(b.checkIn || '').trim() !== '');
+                const unread = allBookings.filter(b => b.unread);
+
+                document.getElementById('statTotal').textContent = allBookings.length;
                 document.getElementById('statUnread').textContent = unread.length;
                 document.getElementById('navUnreadBadge').textContent = unread.length;
 
@@ -327,31 +564,8 @@
                 }
                 lastUnreadCount = unread.length;
 
-                const box = document.getElementById('bookingList');
-                if (!list.length) {
-                    box.innerHTML = '<p class="p-8 text-center text-xs text-slate-400">ยังไม่มีรายการจอง</p>';
-                    return;
-                }
-                box.innerHTML = list.map(b => `
-                    <div class="p-5 flex flex-wrap items-center justify-between gap-4 ${b.unread ? 'bg-brand-50/70' : 'bg-white'}">
-                        <div class="space-y-1">
-                            <div class="flex items-center gap-2">
-                                <span class="font-semibold text-brand-900">${b.roomType}</span>
-                                ${b.unread ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">ใหม่</span>' : ''}
-                            </div>
-                            <p class="text-xs text-slate-600">
-                                <i class="fa-regular fa-calendar mr-1 text-brand-600"></i>${b.checkIn} → ${b.checkOut}
-                                <span class="mx-2 text-slate-300">|</span>
-                                <i class="fa-regular fa-user mr-1 text-brand-600"></i>${b.guestName} (${b.guestPhone})
-                            </p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            ${b.unread
-                                ? `<button type="button" onclick="markRead(${b.row})" class="px-3.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-900 text-white text-xs font-medium transition">รับทราบแล้ว</button>`
-                                : `<span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">อ่านแล้ว</span>`}
-                        </div>
-                    </div>
-                `).join('');
+                renderFilterBar();
+                renderBookings();
             } catch {}
         }
 
