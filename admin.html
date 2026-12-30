@@ -42,12 +42,12 @@
             <form id="loginForm" class="space-y-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1.5">ชื่อผู้ใช้ (Username)</label>
-                    <input type="text" id="loginUser" required placeholder="admin"
+                    <input type="text" id="loginUser" autocomplete="username" required placeholder="admin"
                            class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50 focus:outline-none focus:border-brand-600">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1.5">รหัสผ่าน (Password)</label>
-                    <input type="password" id="loginPass" required placeholder="••••••••"
+                    <input type="password" id="loginPass" autocomplete="current-password" required placeholder="••••••••"
                            class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50 focus:outline-none focus:border-brand-600">
                 </div>
                 <p id="loginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 text-center"></p>
@@ -170,7 +170,6 @@
                         </button>
                     </div>
 
-                    <!-- พรีวิวก่อนอัปโหลด + ขนาด กว้าง x ยาว -->
                     <div id="previewBox" class="hidden flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-2xl bg-brand-50/60 border border-brand-200">
                         <img id="previewImg" src="" alt="ตัวอย่างก่อนอัปโหลด" class="w-40 aspect-[4/3] object-cover rounded-xl border border-slate-200 bg-white shrink-0">
                         <div class="space-y-1 text-xs">
@@ -183,7 +182,6 @@
                     <p id="uploadStatus" class="text-xs text-brand-700 min-h-[1rem]"></p>
                 </div>
 
-                <!-- All 5 Rooms Gallery Overview -->
                 <div id="allRoomsGallery" class="space-y-4"></div>
             </section>
         </main>
@@ -202,6 +200,37 @@
         let allImages = {};
         let lastUnreadCount = 0;
         let selectedDims = '';
+
+        async function postToScript(payload, timeoutMs = 25000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    signal: controller.signal,
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const text = await res.text();
+                try {
+                    return JSON.parse(text);
+                } catch {
+                    return { status: res.ok ? 'success' : 'error', raw: text };
+                }
+            } catch (err) {
+                // Fallback เฉพาะกรณี CORS/redirect ตัดการอ่าน response แต่คำขออาจถึงเซิร์ฟเวอร์แล้ว
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                return { status: 'pending_verify', error: String(err && err.message ? err.message : err) };
+            } finally {
+                clearTimeout(timer);
+            }
+        }
 
         function checkSession() {
             const raw = sessionStorage.getItem('huean95_admin');
@@ -327,12 +356,8 @@
         }
 
         async function markRead(row) {
-            await fetch(SCRIPT_URL, {
-                method: 'POST', mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'markRead', row })
-            });
-            setTimeout(loadBookings, 800);
+            await postToScript({ action: 'markRead', row });
+            setTimeout(loadBookings, 1000);
         }
 
         document.getElementById('imageInput').addEventListener('change', (e) => {
@@ -348,7 +373,7 @@
                 document.getElementById('previewImg').src = url;
                 document.getElementById('previewDims').textContent = `ขนาดจริง: ${selectedDims} (${ratio})`;
                 document.getElementById('previewMeta').textContent =
-                    `ไฟล์: ${file.name} • ขนาดไฟล์ ~${(file.size / 1024).toFixed(0)} KB (ระบบจะย่อกว้างสุด 1280px ตอนอัปโหลด)`;
+                    `ไฟล์: ${file.name} • ขนาดไฟล์ ~${(file.size / 1024).toFixed(0)} KB (ระบบจะย่อกว้างสุด 1024px ตอนอัปโหลด)`;
                 box.classList.remove('hidden');
             };
             img.src = url;
@@ -365,6 +390,7 @@
             const totalImgs = Object.values(allImages).reduce((sum, arr) => sum + (arr ? arr.length : 0), 0);
             document.getElementById('statImages').textContent = totalImgs;
             renderAllRoomsGallery();
+            return totalImgs;
         }
 
         function fallbackDriveUrl(fileId) {
@@ -409,7 +435,7 @@
             }).join('');
         }
 
-        function compressImage(file, maxWidth = 1280, quality = 0.8) {
+        function compressImage(file, maxWidth = 1024, quality = 0.72) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = e => {
@@ -440,19 +466,34 @@
             if ((allImages[room] || []).length >= 5) { status.textContent = 'ห้องนี้ครบ 5 รูปแล้ว กรุณาลบรูปเก่าก่อน'; return; }
 
             btn.disabled = true;
-            status.textContent = `กำลังอัปโหลด (${selectedDims || 'กำลังย่อขนาด'})...`;
+            status.textContent = `กำลังบีบอัดและอัปโหลด (${selectedDims || 'กำลังประมวลผล'})...`;
             try {
                 const file = fileInput.files[0];
                 const base64 = await compressImage(file);
-                await fetch(SCRIPT_URL, {
-                    method: 'POST', mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'uploadImage', roomType: room, fileName: file.name, mimeType: 'image/jpeg', base64 })
+                const prevCount = (allImages[room] || []).length;
+                const resp = await postToScript({
+                    action: 'uploadImage',
+                    roomType: room,
+                    fileName: file.name,
+                    mimeType: 'image/jpeg',
+                    base64
                 });
+
+                if (resp && resp.status === 'error') {
+                    status.textContent = `อัปโหลดไม่สำเร็จ: ${resp.message || 'ตรวจสิทธิ์ Apps Script'}`;
+                    return;
+                }
+
                 fileInput.value = '';
                 document.getElementById('previewBox').classList.add('hidden');
-                status.textContent = 'ส่งคำขออัปโหลดแล้ว รอสักครู่กำลังรีเฟรชรายการ...';
-                setTimeout(() => { loadImages(); status.textContent = ''; }, 2000);
+                status.textContent = 'ส่งคำขอแล้ว กำลังยืนยันข้อมูลจากชีต...';
+
+                await new Promise(r => setTimeout(r, 2000));
+                await loadImages();
+                const afterCount = (allImages[room] || []).length;
+                status.textContent = afterCount > prevCount
+                    ? `อัปโหลดสำเร็จ (${room} มี ${afterCount}/5 รูป)`
+                    : 'ส่งคำขอแล้ว แต่ยังไม่เห็นแถวใหม่ในชีต — ตรวจ Apps Script > การเรียกใช้ (Executions)';
             } catch {
                 status.textContent = 'อัปโหลดไม่สำเร็จ กรุณาลองใหม่';
             } finally {
@@ -462,11 +503,7 @@
 
         async function deleteImg(fileId) {
             if (!confirm('ต้องการลบรูปนี้ใช่ไหมครับ?')) return;
-            await fetch(SCRIPT_URL, {
-                method: 'POST', mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'deleteImage', fileId })
-            });
+            await postToScript({ action: 'deleteImage', fileId });
             setTimeout(loadImages, 1500);
         }
 
