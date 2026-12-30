@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>จัดการรูปภาพห้องพัก | เฮือน 9.5</title>
+    <title>ระบบจัดการหลังบ้าน | เฮือน 9.5 เชียงคาน</title>
     <link rel="icon" type="image/jpeg" href="logo.jpg">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -14,76 +14,326 @@
                 extend: {
                     fontFamily: { sans: ['Prompt', 'sans-serif'] },
                     colors: {
-                        brand: { 50: '#f0f9ff', 100: '#e0f2fe', 600: '#0284a3', 700: '#036985', 900: '#0b3948' }
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0694b4',
+                            600: '#0284a3',
+                            700: '#036985',
+                            900: '#0b3948',
+                        }
                     }
                 }
             }
         }
     </script>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen p-5 sm:p-8">
-    <div class="max-w-6xl mx-auto space-y-6">
-        <header class="flex flex-wrap items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200">
-            <div class="flex items-center gap-3">
-                <img src="logo.jpg" alt="เฮือน 9.5" class="h-11 w-auto rounded-xl object-contain">
-                <div>
-                    <h1 class="text-xl font-semibold text-brand-900">จัดการรูปภาพห้องพัก</h1>
-                    <p class="text-xs text-slate-500">ตรวจสอบขนาด กว้าง × ยาว ก่อนอัปโหลด • สูงสุด 5 รูป/ห้อง</p>
-                </div>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
+
+    <!-- Login View -->
+    <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-brand-900 via-brand-900 to-brand-700">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 sm:p-10 space-y-6">
+            <div class="text-center space-y-2">
+                <img src="logo.jpg" alt="เฮือน 9.5" class="h-20 w-auto mx-auto object-contain">
+                <h1 class="text-2xl font-semibold text-brand-900">เข้าสู่ระบบหลังบ้าน</h1>
+                <p class="text-xs text-slate-500">จัดการการจองและรูปภาพห้องพัก เฮือน 9.5 เชียงคาน</p>
             </div>
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="loadImages()" class="px-4 py-2 text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200 rounded-xl hover:bg-brand-100">
-                    <i class="fa-solid fa-rotate-right mr-1"></i>รีเฟรชข้อมูล
+
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1.5">ชื่อผู้ใช้ (Username)</label>
+                    <input type="text" id="loginUser" required placeholder="admin"
+                           class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50 focus:outline-none focus:border-brand-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1.5">รหัสผ่าน (Password)</label>
+                    <input type="password" id="loginPass" required placeholder="••••••••"
+                           class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50 focus:outline-none focus:border-brand-600">
+                </div>
+                <p id="loginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 text-center"></p>
+                <button type="submit" id="loginBtn"
+                        class="w-full py-3.5 rounded-xl bg-brand-700 hover:bg-brand-900 text-white text-sm font-semibold transition">
+                    เข้าสู่ระบบ
                 </button>
-                <a href="index.html" class="px-4 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded-xl">← หน้าเว็บหลัก</a>
-            </div>
-        </header>
+            </form>
 
-        <section class="bg-white p-6 rounded-2xl border border-slate-200 space-y-5">
-            <div class="grid sm:grid-cols-3 gap-4 items-end">
+            <div class="pt-2 text-center">
+                <a href="index.html" class="text-xs text-slate-500 hover:text-brand-700 transition">
+                    ← กลับหน้าเว็บไซต์หลัก
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminApp" class="hidden min-h-screen flex flex-col lg:flex-row">
+        <!-- Sidebar -->
+        <aside class="lg:w-64 bg-brand-900 text-white flex flex-col shrink-0">
+            <div class="p-6 flex items-center gap-3 border-b border-white/10">
+                <img src="logo.jpg" alt="เฮือน 9.5" class="h-11 w-auto rounded-xl bg-white p-1 object-contain">
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1.5">เลือกห้องพัก</label>
-                    <select id="roomSelect" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-slate-50">
-                        <option value="ห้อง 1 • เฮือน 9.5">ห้อง 1 • เฮือน 9.5</option>
-                        <option value="ห้อง 2 • เฮือน 9.5">ห้อง 2 • เฮือน 9.5</option>
-                        <option value="ห้อง 3 • เฮือน 9.5">ห้อง 3 • เฮือน 9.5</option>
-                        <option value="ห้อง 4 • เฮือน 9.5">ห้อง 4 • เฮือน 9.5</option>
-                        <option value="ห้อง 5 • เฮือน 9.5">ห้อง 5 • เฮือน 9.5</option>
-                    </select>
+                    <p class="font-semibold text-sm leading-tight">เฮือน 9.5</p>
+                    <p class="text-[11px] text-sky-200/80">ระบบหลังบ้าน</p>
                 </div>
+            </div>
+
+            <nav class="p-4 flex lg:flex-col gap-2 overflow-x-auto text-sm flex-1">
+                <button type="button" onclick="switchTab('bookings')" id="nav-bookings"
+                        class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl transition whitespace-nowrap bg-brand-700 text-white font-medium">
+                    <i class="fa-solid fa-bell w-4 text-center"></i>
+                    <span>รายการจอง</span>
+                    <span id="navUnreadBadge" class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white">0</span>
+                </button>
+                <button type="button" onclick="switchTab('images')" id="nav-images"
+                        class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl transition whitespace-nowrap text-sky-100/80 hover:bg-white/10">
+                    <i class="fa-solid fa-images w-4 text-center"></i>
+                    <span>จัดการรูปห้องพัก</span>
+                </button>
+                <a href="index.html" target="_blank"
+                   class="flex items-center gap-3 px-4 py-3 rounded-xl transition whitespace-nowrap text-sky-100/80 hover:bg-white/10">
+                    <i class="fa-solid fa-globe w-4 text-center"></i>
+                    <span>ดูหน้าเว็บจริง</span>
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
+                <div class="truncate">
+                    <p id="currentUserName" class="font-medium text-white truncate">Admin</p>
+                    <p class="text-[10px] text-sky-200/70">ออนไลน์</p>
+                </div>
+                <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-rose-600 text-white transition shrink-0">
+                    ออกจากระบบ
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-5 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1.5">เลือกไฟล์รูปภาพ</label>
-                    <input type="file" id="imageInput" accept="image/*" class="w-full text-xs border border-slate-200 rounded-xl p-2 bg-slate-50">
+                    <h1 id="pageTitle" class="text-2xl font-semibold text-brand-900">รายการจองห้องพัก</h1>
+                    <p class="text-xs text-slate-500 mt-0.5">เชื่อมต่อข้อมูลเรียลไทม์จาก Google Sheet</p>
                 </div>
-                <button type="button" id="uploadBtn" class="py-3 px-5 rounded-xl bg-brand-900 hover:bg-brand-700 text-white text-sm font-semibold transition">
-                    <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>อัปโหลดรูป
+                <button type="button" onclick="refreshAll()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-600 text-xs font-medium text-brand-700 transition flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i> รีเฟรชข้อมูล
                 </button>
             </div>
 
-            <!-- พรีวิวก่อนอัปโหลด + ขนาด กว้าง x ยาว -->
-            <div id="previewBox" class="hidden flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-2xl bg-brand-50/60 border border-brand-200">
-                <img id="previewImg" src="" alt="ตัวอย่างก่อนอัปโหลด" class="w-40 aspect-[4/3] object-cover rounded-xl border border-slate-200 bg-white shrink-0">
-                <div class="space-y-1 text-xs">
-                    <p class="font-semibold text-brand-900">ตัวอย่างก่อนอัปโหลด</p>
-                    <p id="previewDims" class="text-slate-700 font-medium">ขนาด: -</p>
-                    <p id="previewMeta" class="text-slate-500">แนะนำแนวนอน (เช่น 1280×853 หรือ 1600×1000) จะสวยพอดีการ์ดห้อง</p>
+            <!-- Tab 1: Bookings -->
+            <section id="tab-bookings" class="space-y-6">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                        <p class="text-xs text-slate-500">การจองทั้งหมด</p>
+                        <p id="statTotal" class="text-2xl font-semibold text-brand-900 mt-1">0</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                        <p class="text-xs text-slate-500">รายการใหม่ (ยังไม่อ่าน)</p>
+                        <p id="statUnread" class="text-2xl font-semibold text-rose-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 col-span-2 md:col-span-1">
+                        <p class="text-xs text-slate-500">รูปภาพในระบบทั้งหมด</p>
+                        <p id="statImages" class="text-2xl font-semibold text-brand-700 mt-1">0</p>
+                    </div>
                 </div>
-            </div>
 
-            <p id="uploadStatus" class="text-xs text-brand-700 min-h-[1rem]"></p>
-        </section>
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <h2 class="text-sm font-semibold text-brand-900">รายการจองล่าสุด</h2>
+                    </div>
+                    <div id="bookingList" class="divide-y divide-slate-100 text-sm">
+                        <p class="p-8 text-center text-xs text-slate-400">กำลังโหลดข้อมูล...</p>
+                    </div>
+                </div>
+            </section>
 
-        <div id="allRoomsGallery" class="space-y-4"></div>
+            <!-- Tab 2: Images Management -->
+            <section id="tab-images" class="hidden space-y-6">
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+                    <h2 class="text-sm font-semibold text-brand-900">อัปโหลดรูปภาพห้องพักใหม่ (สูงสุด 5 รูปต่อห้อง)</h2>
+                    <div class="grid sm:grid-cols-3 gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">เลือกห้องพัก</label>
+                            <select id="roomSelect" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-slate-50 focus:outline-none focus:border-brand-600">
+                                <option value="ห้อง 1 • เฮือน 9.5">ห้อง 1 • เฮือน 9.5</option>
+                                <option value="ห้อง 2 • เฮือน 9.5">ห้อง 2 • เฮือน 9.5</option>
+                                <option value="ห้อง 3 • เฮือน 9.5">ห้อง 3 • เฮือน 9.5</option>
+                                <option value="ห้อง 4 • เฮือน 9.5">ห้อง 4 • เฮือน 9.5</option>
+                                <option value="ห้อง 5 • เฮือน 9.5">ห้อง 5 • เฮือน 9.5</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">เลือกไฟล์รูปภาพ</label>
+                            <input type="file" id="imageInput" accept="image/*" class="w-full text-xs border border-slate-200 rounded-xl p-2 bg-slate-50">
+                        </div>
+                        <button type="button" id="uploadBtn" class="py-3 px-5 rounded-xl bg-brand-900 hover:bg-brand-700 text-white text-sm font-semibold transition">
+                            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>อัปโหลดรูป
+                        </button>
+                    </div>
+
+                    <!-- พรีวิวก่อนอัปโหลด + ขนาด กว้าง x ยาว -->
+                    <div id="previewBox" class="hidden flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-2xl bg-brand-50/60 border border-brand-200">
+                        <img id="previewImg" src="" alt="ตัวอย่างก่อนอัปโหลด" class="w-40 aspect-[4/3] object-cover rounded-xl border border-slate-200 bg-white shrink-0">
+                        <div class="space-y-1 text-xs">
+                            <p class="font-semibold text-brand-900">ตัวอย่างก่อนอัปโหลด</p>
+                            <p id="previewDims" class="text-slate-700 font-medium">ขนาด: -</p>
+                            <p id="previewMeta" class="text-slate-500">แนะนำแนวนอน (เช่น 1280×853 หรือ 1600×1000) จะสวยพอดีการ์ดห้อง</p>
+                        </div>
+                    </div>
+
+                    <p id="uploadStatus" class="text-xs text-brand-700 min-h-[1rem]"></p>
+                </div>
+
+                <!-- All 5 Rooms Gallery Overview -->
+                <div id="allRoomsGallery" class="space-y-4"></div>
+            </section>
+        </main>
     </div>
 
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5YuzKIB_3SFq98_pVFjiC9A_XWJ9R52yhtm4-U-l9B6yaqP7cDfVOXDBmdUQnS4Sv/exec";
         const ROOMS = [
-            "ห้อง 1 • เฮือน 9.5", "ห้อง 2 • เฮือน 9.5", "ห้อง 3 • เฮือน 9.5",
-            "ห้อง 4 • เฮือน 9.5", "ห้อง 5 • เฮือน 9.5"
+            "ห้อง 1 • เฮือน 9.5",
+            "ห้อง 2 • เฮือน 9.5",
+            "ห้อง 3 • เฮือน 9.5",
+            "ห้อง 4 • เฮือน 9.5",
+            "ห้อง 5 • เฮือน 9.5"
         ];
+
         let allImages = {};
+        let lastUnreadCount = 0;
         let selectedDims = '';
+
+        function checkSession() {
+            const raw = sessionStorage.getItem('huean95_admin');
+            if (!raw) {
+                document.getElementById('loginView').classList.remove('hidden');
+                document.getElementById('adminApp').classList.add('hidden');
+                return;
+            }
+            const user = JSON.parse(raw);
+            document.getElementById('currentUserName').textContent = user.name || user.username;
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('adminApp').classList.remove('hidden');
+            refreshAll();
+            if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const errEl = document.getElementById('loginError');
+            const u = document.getElementById('loginUser').value.trim();
+            const p = document.getElementById('loginPass').value.trim();
+
+            btn.disabled = true;
+            btn.textContent = 'กำลังตรวจสอบ...';
+            errEl.classList.add('hidden');
+
+            try {
+                const url = `${SCRIPT_URL}?action=login&username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}&t=${Date.now()}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.status === 'success' && data.user) {
+                    sessionStorage.setItem('huean95_admin', JSON.stringify(data.user));
+                    checkSession();
+                } else {
+                    errEl.textContent = data.message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+                    errEl.classList.remove('hidden');
+                }
+            } catch {
+                errEl.textContent = 'เชื่อมต่อระบบไม่ได้ กรุณาตรวจสอบว่า Deploy Apps Script เวอร์ชันใหม่แล้ว';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'เข้าสู่ระบบ';
+            }
+        });
+
+        function logout() {
+            sessionStorage.removeItem('huean95_admin');
+            location.reload();
+        }
+
+        function switchTab(tab) {
+            document.getElementById('tab-bookings').classList.toggle('hidden', tab !== 'bookings');
+            document.getElementById('tab-images').classList.toggle('hidden', tab !== 'images');
+            document.getElementById('pageTitle').textContent = tab === 'bookings' ? 'รายการจองห้องพัก' : 'จัดการรูปภาพห้องพัก';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-700', 'text-white', 'font-medium');
+                btn.classList.add('text-sky-100/80');
+            });
+            const activeBtn = document.getElementById(`nav-${tab}`);
+            activeBtn.classList.add('bg-brand-700', 'text-white', 'font-medium');
+            activeBtn.classList.remove('text-sky-100/80');
+        }
+
+        function playBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                osc.frequency.value = 880;
+                osc.connect(ctx.destination);
+                osc.start();
+                setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+            } catch {}
+        }
+
+        async function loadBookings() {
+            try {
+                const res = await fetch(`${SCRIPT_URL}?action=getBookings&t=${Date.now()}`);
+                const data = await res.json();
+                const list = (data.status === 'success' && Array.isArray(data.bookings)) ? data.bookings : [];
+                const unread = list.filter(b => b.unread);
+
+                document.getElementById('statTotal').textContent = list.length;
+                document.getElementById('statUnread').textContent = unread.length;
+                document.getElementById('navUnreadBadge').textContent = unread.length;
+
+                if (unread.length > lastUnreadCount) {
+                    playBeep();
+                    if ('Notification' in window && Notification.permission === 'granted') {
+                        new Notification('เฮือน 9.5: มีการจองใหม่', { body: `${unread[0].roomType} (${unread[0].checkIn} - ${unread[0].checkOut})` });
+                    }
+                }
+                lastUnreadCount = unread.length;
+
+                const box = document.getElementById('bookingList');
+                if (!list.length) {
+                    box.innerHTML = '<p class="p-8 text-center text-xs text-slate-400">ยังไม่มีรายการจอง</p>';
+                    return;
+                }
+                box.innerHTML = list.map(b => `
+                    <div class="p-5 flex flex-wrap items-center justify-between gap-4 ${b.unread ? 'bg-brand-50/70' : 'bg-white'}">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-semibold text-brand-900">${b.roomType}</span>
+                                ${b.unread ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">ใหม่</span>' : ''}
+                            </div>
+                            <p class="text-xs text-slate-600">
+                                <i class="fa-regular fa-calendar mr-1 text-brand-600"></i>${b.checkIn} → ${b.checkOut}
+                                <span class="mx-2 text-slate-300">|</span>
+                                <i class="fa-regular fa-user mr-1 text-brand-600"></i>${b.guestName} (${b.guestPhone})
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${b.unread
+                                ? `<button type="button" onclick="markRead(${b.row})" class="px-3.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-900 text-white text-xs font-medium transition">รับทราบแล้ว</button>`
+                                : `<span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">อ่านแล้ว</span>`}
+                        </div>
+                    </div>
+                `).join('');
+            } catch {}
+        }
+
+        async function markRead(row) {
+            await fetch(SCRIPT_URL, {
+                method: 'POST', mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'markRead', row })
+            });
+            setTimeout(loadBookings, 800);
+        }
 
         document.getElementById('imageInput').addEventListener('change', (e) => {
             const file = e.target.files && e.target.files[0];
@@ -105,17 +355,15 @@
         });
 
         async function loadImages() {
-            const status = document.getElementById('uploadStatus');
-            status.textContent = 'กำลังโหลดรายการรูปจาก Google Sheet...';
             try {
                 const res = await fetch(`${SCRIPT_URL}?action=getImages&t=${Date.now()}`);
                 const data = await res.json();
                 allImages = (data && data.status === 'success' && data.images) ? data.images : {};
-                status.textContent = '';
             } catch {
                 allImages = {};
-                status.textContent = 'ดึงรายการรูปไม่สำเร็จ (ตรวจ Deploy ของ Apps Script)';
             }
+            const totalImgs = Object.values(allImages).reduce((sum, arr) => sum + (arr ? arr.length : 0), 0);
+            document.getElementById('statImages').textContent = totalImgs;
             renderAllRoomsGallery();
         }
 
@@ -138,11 +386,15 @@
                                      onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}else{this.parentElement.innerHTML='<div class=\\'h-full flex items-center justify-center text-[11px] text-rose-600 p-2 text-center\\'>โหลดรูปไม่ได้<br>ตรวจสิทธิ์ Drive</div>';}"
                                      class="w-full h-full object-cover">
                                 <span class="absolute top-1.5 left-1.5 px-2 py-0.5 text-[10px] font-semibold bg-brand-900/75 text-white rounded-full">รูป ${i + 1}</span>
-                                <button type="button" onclick="deleteImg('${item.fileId}')" class="absolute bottom-1.5 right-1.5 px-2.5 py-1 text-[10px] bg-rose-600 text-white rounded-lg">ลบ</button>
+                                <button type="button" onclick="deleteImg('${item.fileId}')" class="absolute bottom-1.5 right-1.5 px-2.5 py-1 text-[10px] font-medium bg-rose-600 hover:bg-rose-700 text-white rounded-lg shadow">ลบ</button>
                             </div>
                         `);
                     } else {
-                        slots.push(`<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 aspect-[4/3] flex items-center justify-center text-[11px] text-slate-400">ว่าง (${i + 1})</div>`);
+                        slots.push(`
+                            <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 aspect-[4/3] flex items-center justify-center text-[11px] text-slate-400">
+                                ว่าง (${i + 1})
+                            </div>
+                        `);
                     }
                 }
                 return `
@@ -185,7 +437,7 @@
             const btn = document.getElementById('uploadBtn');
 
             if (!fileInput.files.length) { status.textContent = 'กรุณาเลือกไฟล์รูปภาพก่อนครับ'; return; }
-            if ((allImages[room] || []).length >= 5) { status.textContent = 'ห้องนี้ครบ 5 รูปแล้ว'; return; }
+            if ((allImages[room] || []).length >= 5) { status.textContent = 'ห้องนี้ครบ 5 รูปแล้ว กรุณาลบรูปเก่าก่อน'; return; }
 
             btn.disabled = true;
             status.textContent = `กำลังอัปโหลด (${selectedDims || 'กำลังย่อขนาด'})...`;
@@ -199,8 +451,8 @@
                 });
                 fileInput.value = '';
                 document.getElementById('previewBox').classList.add('hidden');
-                status.textContent = 'ส่งคำขออัปโหลดแล้ว รอ 2 วิเพื่อดึงรายการใหม่...';
-                setTimeout(loadImages, 2000);
+                status.textContent = 'ส่งคำขออัปโหลดแล้ว รอสักครู่กำลังรีเฟรชรายการ...';
+                setTimeout(() => { loadImages(); status.textContent = ''; }, 2000);
             } catch {
                 status.textContent = 'อัปโหลดไม่สำเร็จ กรุณาลองใหม่';
             } finally {
@@ -218,7 +470,15 @@
             setTimeout(loadImages, 1500);
         }
 
-        loadImages();
+        function refreshAll() {
+            loadBookings();
+            loadImages();
+        }
+
+        checkSession();
+        setInterval(() => {
+            if (sessionStorage.getItem('huean95_admin')) loadBookings();
+        }, 30000);
     </script>
 </body>
 </html>
