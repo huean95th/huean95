@@ -432,6 +432,23 @@
         </div>
     </div>
 
+    <!-- Lightbox Modal สำหรับดูรูปห้องพัก 5 รูป -->
+    <div id="galleryModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeRoomGallery()">
+        <button type="button" onclick="closeRoomGallery()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <button type="button" onclick="stepRoomGallery(-1)" class="absolute left-3 sm:left-6 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg flex items-center justify-center">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="max-w-4xl w-full text-center space-y-3">
+            <img id="galleryModalImg" src="" alt="รูปห้องพัก" class="max-h-[75vh] w-auto mx-auto rounded-2xl object-contain shadow-2xl">
+            <p id="galleryModalCaption" class="text-sm text-white/90 font-medium"></p>
+        </div>
+        <button type="button" onclick="stepRoomGallery(1)" class="absolute right-3 sm:right-6 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg flex items-center justify-center">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5YuzKIB_3SFq98_pVFjiC9A_XWJ9R52yhtm4-U-l9B6yaqP7cDfVOXDBmdUQnS4Sv/exec";
 
@@ -553,7 +570,6 @@
 
             grid.innerHTML = '';
 
-            // Helper สร้างปุ่มแต่ละวัน
             function createDayCell(y, m, d, isOtherMonth) {
                 const dateObj = new Date(y, m, d);
                 const iso = formatLocalISO(dateObj);
@@ -567,7 +583,6 @@
                 btn.className = 'h-12 rounded-xl flex items-center justify-center transition ';
 
                 if (isOtherMonth) {
-                    // วันของเดือนก่อน/เดือนถัดไป (สีจางลง)
                     btn.className += 'bg-slate-50/50 border border-slate-100 ';
                     if (isBooked) {
                         btn.disabled = true;
@@ -585,13 +600,11 @@
                         }
                     }
                 } else {
-                    // วันของเดือนปัจจุบัน
                     if (isPast) {
                         btn.disabled = true;
                         btn.className += 'bg-slate-50 border border-slate-100 cursor-not-allowed';
                         btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs text-slate-300">${d}</span>`;
                     } else if (isBooked) {
-                        // วันไม่ว่าง: ไม่ขีดฆ่า ใช้เป็นวงกลมสีแดงแทน
                         btn.disabled = true;
                         btn.className += 'bg-rose-50/60 border border-rose-200 cursor-not-allowed';
                         btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-300">${d}</span>`;
@@ -636,18 +649,13 @@
                 return btn;
             }
 
-            // 1. แสดงวันท้ายเดือนก่อนหน้า (เช่น อา 27 - พฤ 31)
             for (let i = firstDay - 1; i >= 0; i--) {
                 const d = daysInPrevMonth - i;
                 grid.appendChild(createDayCell(calYear, calMonth - 1, d, true));
             }
-
-            // 2. แสดงวันของเดือนปัจจุบัน
             for (let d = 1; d <= daysInMonth; d++) {
                 grid.appendChild(createDayCell(calYear, calMonth, d, false));
             }
-
-            // 3. แสดงวันต้นเดือนถัดไปให้เต็มแถวสุดท้าย (ครบ 7 ช่อง)
             const totalCells = firstDay + daysInMonth;
             const remaining = (7 - (totalCells % 7)) % 7;
             for (let d = 1; d <= remaining; d++) {
@@ -765,7 +773,67 @@
             }
         });
 
+        let roomImagesMap = {};
+        let currentGalleryList = [];
+        let currentGalleryIndex = 0;
+        let currentGalleryRoom = '';
+
+        async function loadRoomImagesForHome() {
+            try {
+                const res = await fetch(`${SCRIPT_URL}?action=getImages&t=${Date.now()}`);
+                const data = await res.json();
+                if (data.status !== 'success' || !data.images) return;
+                roomImagesMap = data.images;
+
+                document.querySelectorAll('#rooms article').forEach(card => {
+                    const titleEl = card.querySelector('h3');
+                    const imgEl = card.querySelector('img');
+                    if (!titleEl || !imgEl) return;
+                    const roomName = titleEl.textContent.trim();
+                    const list = roomImagesMap[roomName];
+                    if (Array.isArray(list) && list.length > 0) {
+                        imgEl.src = list[0].url;
+                        imgEl.dataset.fallback = list[0].fileId ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(list[0].fileId)}&sz=w1000` : '';
+                        imgEl.onerror = function() {
+                            if (this.dataset.fallback && this.src !== this.dataset.fallback) this.src = this.dataset.fallback;
+                        };
+                        imgEl.classList.add('cursor-pointer');
+                        imgEl.title = `คลิกดูรูปภาพ (${list.length} รูป)`;
+                        imgEl.onclick = () => openRoomGallery(roomName);
+                    }
+                });
+            } catch {}
+        }
+
+        function openRoomGallery(roomName) {
+            const list = roomImagesMap[roomName] || [];
+            if (!list.length) return;
+            currentGalleryRoom = roomName;
+            currentGalleryList = list;
+            currentGalleryIndex = 0;
+            renderGalleryModal();
+            document.getElementById('galleryModal').classList.remove('hidden');
+        }
+
+        function closeRoomGallery() {
+            document.getElementById('galleryModal').classList.add('hidden');
+        }
+
+        function stepRoomGallery(dir) {
+            if (!currentGalleryList.length) return;
+            currentGalleryIndex = (currentGalleryIndex + dir + currentGalleryList.length) % currentGalleryList.length;
+            renderGalleryModal();
+        }
+
+        function renderGalleryModal() {
+            const item = currentGalleryList[currentGalleryIndex];
+            const img = document.getElementById('galleryModalImg');
+            img.src = item.url;
+            document.getElementById('galleryModalCaption').textContent = `${currentGalleryRoom} • รูปที่ ${currentGalleryIndex + 1} / ${currentGalleryList.length}`;
+        }
+
         fetchBookedDates(document.getElementById('quickRoom').value);
+        loadRoomImagesForHome();
     </script>
 </body>
 </html>
