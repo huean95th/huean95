@@ -548,64 +548,110 @@
 
             const firstDay = new Date(calYear, calMonth, 1).getDay();
             const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            const daysInPrevMonth = new Date(calYear, calMonth, 0).getDate();
             const todayISO = formatLocalISO(new Date());
 
             grid.innerHTML = '';
-            for (let i = 0; i < firstDay; i++) {
-                grid.appendChild(document.createElement('div'));
-            }
 
-            for (let d = 1; d <= daysInMonth; d++) {
-                const iso = toISO(calYear, calMonth, d);
+            // Helper สร้างปุ่มแต่ละวัน
+            function createDayCell(y, m, d, isOtherMonth) {
+                const dateObj = new Date(y, m, d);
+                const iso = formatLocalISO(dateObj);
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.textContent = d;
 
                 const isPast = iso < todayISO;
                 const isBooked = isNightBooked(iso);
                 const isSelected = (pickedStart && pickedEnd && iso >= pickedStart && iso <= pickedEnd) || iso === pickedStart;
 
-                btn.className = 'h-10 rounded-lg text-xs font-medium border transition ';
-                if (isPast) {
-                    btn.disabled = true;
-                    btn.className += 'bg-slate-50 text-slate-300 border-slate-100 cursor-not-allowed';
-                } else if (isBooked) {
-                    btn.disabled = true;
-                    btn.className += 'bg-rose-100 text-rose-700 border-rose-200 line-through cursor-not-allowed';
-                } else if (isSelected) {
-                    btn.className += 'bg-brand-700 text-white border-brand-700';
+                btn.className = 'h-12 rounded-xl flex items-center justify-center transition ';
+
+                if (isOtherMonth) {
+                    // วันของเดือนก่อน/เดือนถัดไป (สีจางลง)
+                    btn.className += 'bg-slate-50/50 border border-slate-100 ';
+                    if (isBooked) {
+                        btn.disabled = true;
+                        btn.className += 'cursor-not-allowed ';
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium bg-rose-100/70 text-rose-500 border border-rose-200/80">${d}</span>`;
+                    } else if (isSelected) {
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold bg-brand-700 text-white">${d}</span>`;
+                    } else {
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs text-slate-400">${d}</span>`;
+                        if (isPast) {
+                            btn.disabled = true;
+                            btn.className += 'cursor-not-allowed opacity-60';
+                        } else {
+                            btn.className += 'hover:bg-slate-100';
+                        }
+                    }
                 } else {
-                    btn.className += 'bg-emerald-50/70 text-emerald-900 border-emerald-200 hover:bg-emerald-100';
+                    // วันของเดือนปัจจุบัน
+                    if (isPast) {
+                        btn.disabled = true;
+                        btn.className += 'bg-slate-50 border border-slate-100 cursor-not-allowed';
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs text-slate-300">${d}</span>`;
+                    } else if (isBooked) {
+                        // วันไม่ว่าง: ไม่ขีดฆ่า ใช้เป็นวงกลมสีแดงแทน
+                        btn.disabled = true;
+                        btn.className += 'bg-rose-50/60 border border-rose-200 cursor-not-allowed';
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-300">${d}</span>`;
+                    } else if (isSelected) {
+                        btn.className += 'bg-sky-50 border border-brand-700';
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold bg-brand-700 text-white shadow-sm">${d}</span>`;
+                    } else {
+                        btn.className += 'bg-emerald-50/70 border border-emerald-200 hover:bg-emerald-100';
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium text-emerald-900">${d}</span>`;
+                    }
                 }
 
-                btn.addEventListener('click', () => {
-                    if (!pickedStart || (pickedStart && pickedEnd)) {
-                        pickedStart = iso;
-                        pickedEnd = '';
-                        document.getElementById('quickCheckIn').value = iso;
-                        document.getElementById('quickCheckOut').value = '';
-                        hint.textContent = `เลือกเช็คอิน ${iso} แล้ว — เลือกวันเช็คเอาท์ต่อ`;
-                    } else if (iso <= pickedStart) {
-                        pickedStart = iso;
-                        pickedEnd = '';
-                        document.getElementById('quickCheckIn').value = iso;
-                        document.getElementById('quickCheckOut').value = '';
-                    } else if (rangeHasBookedNight(pickedStart, iso)) {
-                        pickedStart = iso;
-                        pickedEnd = '';
-                        document.getElementById('quickCheckIn').value = iso;
-                        document.getElementById('quickCheckOut').value = '';
-                        hint.textContent = 'ช่วงที่เลือกมีวันไม่ว่างคั่นอยู่ ระบบรีเซ็ตวันเช็คอินให้ใหม่';
-                    } else {
-                        pickedEnd = iso;
-                        document.getElementById('quickCheckOut').value = iso;
-                        syncToBookingForm();
-                        hint.textContent = `เลือกช่วง ${pickedStart} ถึง ${pickedEnd} แล้ว (ว่างทุกคืน)`;
-                    }
-                    renderCalendar();
-                });
+                if (!btn.disabled) {
+                    btn.addEventListener('click', () => {
+                        if (!pickedStart || (pickedStart && pickedEnd)) {
+                            pickedStart = iso;
+                            pickedEnd = '';
+                            document.getElementById('quickCheckIn').value = iso;
+                            document.getElementById('quickCheckOut').value = '';
+                            hint.textContent = `เลือกเช็คอิน ${iso} แล้ว — เลือกวันเช็คเอาท์ต่อ`;
+                        } else if (iso <= pickedStart) {
+                            pickedStart = iso;
+                            pickedEnd = '';
+                            document.getElementById('quickCheckIn').value = iso;
+                            document.getElementById('quickCheckOut').value = '';
+                        } else if (rangeHasBookedNight(pickedStart, iso)) {
+                            pickedStart = iso;
+                            pickedEnd = '';
+                            document.getElementById('quickCheckIn').value = iso;
+                            document.getElementById('quickCheckOut').value = '';
+                            hint.textContent = 'ช่วงที่เลือกมีวันไม่ว่างคั่นอยู่ ระบบรีเซ็ตวันเช็คอินให้ใหม่';
+                        } else {
+                            pickedEnd = iso;
+                            document.getElementById('quickCheckOut').value = iso;
+                            syncToBookingForm();
+                            hint.textContent = `เลือกช่วง ${pickedStart} ถึง ${pickedEnd} แล้ว (ว่างทุกคืน)`;
+                        }
+                        renderCalendar();
+                    });
+                }
 
-                grid.appendChild(btn);
+                return btn;
+            }
+
+            // 1. แสดงวันท้ายเดือนก่อนหน้า (เช่น อา 27 - พฤ 31)
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const d = daysInPrevMonth - i;
+                grid.appendChild(createDayCell(calYear, calMonth - 1, d, true));
+            }
+
+            // 2. แสดงวันของเดือนปัจจุบัน
+            for (let d = 1; d <= daysInMonth; d++) {
+                grid.appendChild(createDayCell(calYear, calMonth, d, false));
+            }
+
+            // 3. แสดงวันต้นเดือนถัดไปให้เต็มแถวสุดท้าย (ครบ 7 ช่อง)
+            const totalCells = firstDay + daysInMonth;
+            const remaining = (7 - (totalCells % 7)) % 7;
+            for (let d = 1; d <= remaining; d++) {
+                grid.appendChild(createDayCell(calYear, calMonth + 1, d, true));
             }
         }
 
