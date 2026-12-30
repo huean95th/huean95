@@ -492,6 +492,7 @@
         // Calendar State
         let calYear = new Date().getFullYear();
         let calMonth = new Date().getMonth();
+        let bookedRangesByRoom = {};
         let bookedRanges = [];
         let pickedStart = '';
         let pickedEnd = '';
@@ -500,16 +501,21 @@
             return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         }
 
-        function isNightBooked(nightISO) {
-            return bookedRanges.some(r => nightISO >= r.checkIn && nightISO < r.checkOut);
+        function formatLocalISO(dateObj) {
+            return toISO(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
         }
 
-        function rangeHasBookedNight(startISO, endISO) {
-            const cur = new Date(startISO + 'T00:00:00');
-            const end = new Date(endISO + 'T00:00:00');
+        function isNightBooked(nightISO, ranges = bookedRanges) {
+            return ranges.some(r => nightISO >= r.checkIn && nightISO < r.checkOut);
+        }
+
+        function rangeHasBookedNight(startISO, endISO, ranges = bookedRanges) {
+            const [sy, sm, sd] = startISO.split('-').map(Number);
+            const [ey, em, ed] = endISO.split('-').map(Number);
+            const cur = new Date(sy, sm - 1, sd);
+            const end = new Date(ey, em - 1, ed);
             while (cur < end) {
-                const iso = cur.toISOString().slice(0, 10);
-                if (isNightBooked(iso)) return true;
+                if (isNightBooked(formatLocalISO(cur), ranges)) return true;
                 cur.setDate(cur.getDate() + 1);
             }
             return false;
@@ -522,10 +528,12 @@
                 const url = `${SCRIPT_URL}?room=${encodeURIComponent(roomName)}`;
                 const res = await fetch(url);
                 const data = await res.json();
-                bookedRanges = (data && data.status === 'success' && Array.isArray(data.booked)) ? data.booked : [];
+                const ranges = (data && data.status === 'success' && Array.isArray(data.booked)) ? data.booked : [];
+                bookedRangesByRoom[roomName] = ranges;
+                bookedRanges = ranges;
                 loadingEl.textContent = '';
             } catch {
-                bookedRanges = [];
+                bookedRanges = bookedRangesByRoom[roomName] || [];
                 loadingEl.textContent = 'โหลดตารางไม่ได้ (ตรวจ doGet & Deploy)';
             }
             renderCalendar();
@@ -540,7 +548,7 @@
 
             const firstDay = new Date(calYear, calMonth, 1).getDay();
             const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-            const todayISO = new Date().toISOString().slice(0, 10);
+            const todayISO = formatLocalISO(new Date());
 
             grid.innerHTML = '';
             for (let i = 0; i < firstDay; i++) {
@@ -669,7 +677,8 @@
                 return;
             }
 
-            if (roomType === document.getElementById('quickRoom').value && rangeHasBookedNight(checkIn, checkOut)) {
+            const roomRanges = bookedRangesByRoom[roomType];
+            if (Array.isArray(roomRanges) && rangeHasBookedNight(checkIn, checkOut, roomRanges)) {
                 statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 block";
                 statusMsg.textContent = "ช่วงวันที่เลือกมีบางคืนถูกจองไปแล้ว กรุณาเลือกวันว่างจากปฏิทินด้านบน";
                 return;
