@@ -542,7 +542,7 @@
             const loadingEl = document.getElementById('calLoading');
             loadingEl.textContent = 'กำลังโหลดตารางห้อง...';
             try {
-                const url = `${SCRIPT_URL}?room=${encodeURIComponent(roomName)}`;
+                const url = `${SCRIPT_URL}?room=${encodeURIComponent(roomName)}&t=${Date.now()}`;
                 const res = await fetch(url);
                 const data = await res.json();
                 const ranges = (data && data.status === 'success' && Array.isArray(data.booked)) ? data.booked : [];
@@ -751,13 +751,28 @@
                 note: document.getElementById('note').value
             };
 
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 20000);
             try {
-                await fetch(SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
+                try {
+                    await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        signal: controller.signal,
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                } catch {
+                    await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                } finally {
+                    clearTimeout(timer);
+                }
+
                 statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 block";
                 statusMsg.textContent = "ได้รับข้อมูลการจองแล้วครับ ทางที่พักจะติดต่อยืนยันห้องว่างโดยเร็ว";
                 this.reset();
@@ -837,3 +852,4 @@
     </script>
 </body>
 </html>
+```[cite: 10]
