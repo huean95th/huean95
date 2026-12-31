@@ -84,6 +84,11 @@
                     <span>รายการจอง</span>
                     <span id="navUnreadBadge" class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white">0</span>
                 </button>
+                <button type="button" onclick="switchTab('calendar')" id="nav-calendar"
+                        class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl transition whitespace-nowrap text-sky-100/80 hover:bg-white/10">
+                    <i class="fa-solid fa-calendar-days w-4 text-center"></i>
+                    <span>ปฏิทินการจอง</span>
+                </button>
                 <button type="button" onclick="switchTab('images')" id="nav-images"
                         class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl transition whitespace-nowrap text-sky-100/80 hover:bg-white/10">
                     <i class="fa-solid fa-images w-4 text-center"></i>
@@ -109,14 +114,44 @@
 
         <!-- Main Content -->
         <main class="flex-1 p-5 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-4">
+            <!-- Header + Weather & PM2.5 Bar -->
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                 <div>
                     <h1 id="pageTitle" class="text-2xl font-semibold text-brand-900">รายการจองห้องพัก</h1>
-                    <p class="text-xs text-slate-500 mt-0.5">ดูรวมทุกห้องหรือแยกดูทีละห้อง • คลิกที่แถวเพื่อดูรายละเอียดและโทรติดต่อ</p>
+                    <p class="text-xs text-slate-500 mt-0.5">ดูรวมทุกห้องหรือแยกดูทีละห้อง • เช็กปฏิทินและจำนวนครั้งที่ลูกค้าเคยจอง</p>
                 </div>
-                <button type="button" onclick="refreshAll()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-600 text-xs font-medium text-brand-700 transition flex items-center gap-2">
-                    <i class="fa-solid fa-rotate-right"></i> รีเฟรชข้อมูล
-                </button>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Weather & PM2.5 Widget (Chiang Khan) -->
+                    <div class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 flex items-center gap-4 shadow-sm text-xs">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-base">
+                                <i id="weatherIcon" class="fa-solid fa-cloud-sun"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-slate-400 leading-tight">อากาศเชียงคาน</p>
+                                <p id="weatherTemp" class="font-semibold text-slate-800">--°C</p>
+                            </div>
+                        </div>
+                        <div class="w-px h-7 bg-slate-200"></div>
+                        <div class="flex items-center gap-2.5">
+                            <div id="pmIconWrap" class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-wind"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-slate-400 leading-tight">ฝุ่น PM2.5</p>
+                                <div class="flex items-center gap-1.5">
+                                    <span id="pmValue" class="font-semibold text-slate-800">--</span>
+                                    <span id="pmBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 font-medium">กำลังโหลด</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="refreshAll()" class="px-4 py-2.5 rounded-2xl bg-white border border-slate-200 hover:border-brand-600 text-xs font-medium text-brand-700 transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-rotate-right"></i> รีเฟรชข้อมูล
+                    </button>
+                </div>
             </div>
 
             <!-- Tab 1: Bookings -->
@@ -173,7 +208,7 @@
                                     <th class="py-3.5 px-4 whitespace-nowrap">ห้องพัก</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap">ช่วงเข้าพัก</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap text-center">คืน</th>
-                                    <th class="py-3.5 px-4 whitespace-nowrap">ชื่อผู้จอง</th>
+                                    <th class="py-3.5 px-4 whitespace-nowrap">ชื่อผู้จอง (ประวัติ)</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap">เบอร์โทร</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap">LINE ID</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap text-center">สถานะ</th>
@@ -190,7 +225,51 @@
                 </div>
             </section>
 
-            <!-- Tab 2: Images Management -->
+            <!-- Tab 2: Calendar View -->
+            <section id="tab-calendar" class="hidden space-y-5">
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+                    <!-- Calendar Grid -->
+                    <div class="xl:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 id="calendarMonthLabel" class="text-base font-semibold text-brand-900">ธันวาคม 2569</h2>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition">
+                                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                                </button>
+                                <button type="button" onclick="goToday()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-brand-600 text-xs font-medium text-brand-700 transition">
+                                    วันนี้
+                                </button>
+                                <button type="button" onclick="changeMonth(1)" class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition">
+                                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-400 pb-1">
+                            <div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div>
+                        </div>
+                        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+                        <div class="flex flex-wrap items-center gap-4 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brand-600"></span> มีการจอง</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> เต็ม (5 ห้อง)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded border border-brand-600 bg-brand-50"></span> วันที่เลือก</span>
+                        </div>
+                    </div>
+
+                    <!-- Selected Date Details -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col space-y-4">
+                        <div class="border-b border-slate-100 pb-3">
+                            <p class="text-[11px] text-slate-400">รายละเอียดห้องพักวันที่เลือก</p>
+                            <h3 id="selectedDateHeading" class="text-base font-semibold text-brand-900 mt-0.5">-</h3>
+                            <p id="selectedDateSummary" class="text-xs text-slate-500 mt-0.5">คลิกที่วันที่บนปฏิทินเพื่อดูรายการจอง</p>
+                        </div>
+                        <div id="selectedDateRooms" class="space-y-3 overflow-y-auto max-h-[520px] pr-1"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 3: Images Management -->
             <section id="tab-images" class="hidden space-y-6">
                 <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
                     <h2 class="text-sm font-semibold text-brand-900">อัปโหลดรูปภาพห้องพักใหม่ (สูงสุด 5 รูปต่อห้อง)</h2>
@@ -239,8 +318,9 @@
             </button>
 
             <div class="space-y-1 pr-8">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <span id="modalRoomBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-brand-100 text-brand-900"></span>
+                    <span id="modalRepeatBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200"></span>
                     <span id="modalUnreadBadge" class="hidden text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white">ใหม่</span>
                 </div>
                 <h3 id="modalGuestName" class="text-xl font-semibold text-slate-900 pt-1"></h3>
@@ -312,6 +392,7 @@
             "ห้อง 4 • เฮือน 9.5",
             "ห้อง 5 • เฮือน 9.5"
         ];
+        const THAI_MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
 
         let allBookings = [];
         let activeRoomFilter = 'ALL';
@@ -319,6 +400,96 @@
         let lastUnreadCount = 0;
         let selectedDims = '';
         let currentModalPhone = '';
+
+        // Calendar State
+        const todayObj = new Date();
+        let calYear = todayObj.getFullYear();
+        let calMonth = todayObj.getMonth();
+        let selectedDateStr = formatDateISO(todayObj);
+
+        function formatDateISO(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function formatThaiDate(isoStr) {
+            if (!isoStr) return '-';
+            const [y, m, d] = isoStr.split('-').map(Number);
+            return `${d} ${THAI_MONTHS[m - 1]} ${y + 543}`;
+        }
+
+        // Normalize guest identity for counting repeat bookings
+        function getGuestKey(b) {
+            const phone = String(b.guestPhone || '').replace(/\D/g, '');
+            const name = String(b.guestName || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            return phone ? `p:${phone}` : `n:${name}`;
+        }
+
+        function getGuestBookingCount(b) {
+            const key = getGuestKey(b);
+            if (!key || key === 'n:') return 1;
+            const targetPhone = String(b.guestPhone || '').replace(/\D/g, '');
+            const targetName = String(b.guestName || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            return allBookings.filter(item => {
+                const p = String(item.guestPhone || '').replace(/\D/g, '');
+                const n = String(item.guestName || '').trim().toLowerCase().replace(/\s+/g, ' ');
+                if (targetPhone && p && p === targetPhone) return true;
+                if (targetName && n && n === targetName) return true;
+                return false;
+            }).length;
+        }
+
+        // Fetch Weather & PM2.5 for Chiang Khan (17.8936, 101.6537)
+        async function loadWeatherAndPM() {
+            try {
+                const [wRes, aRes] = await Promise.all([
+                    fetch('https://api.open-meteo.com/v1/forecast?latitude=17.8936&longitude=101.6537&current=temperature_2m,weather_code&timezone=Asia%2FBangkok'),
+                    fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=17.8936&longitude=101.6537&current=pm2_5&timezone=Asia%2FBangkok')
+                ]);
+                const wData = await wRes.json();
+                const aData = await aRes.json();
+
+                if (wData && wData.current) {
+                    const temp = Math.round(wData.current.temperature_2m);
+                    document.getElementById('weatherTemp').textContent = `${temp}°C`;
+                    const code = wData.current.weather_code;
+                    const iconEl = document.getElementById('weatherIcon');
+                    if (code === 0) iconEl.className = 'fa-solid fa-sun text-amber-500';
+                    else if (code <= 3) iconEl.className = 'fa-solid fa-cloud-sun text-sky-600';
+                    else if (code >= 51) iconEl.className = 'fa-solid fa-cloud-rain text-blue-600';
+                    else iconEl.className = 'fa-solid fa-cloud text-slate-500';
+                }
+
+                if (aData && aData.current && typeof aData.current.pm2_5 === 'number') {
+                    const pm = Math.round(aData.current.pm2_5);
+                    document.getElementById('pmValue').textContent = `${pm} µg/m³`;
+                    const badge = document.getElementById('pmBadge');
+                    const wrap = document.getElementById('pmIconWrap');
+
+                    if (pm <= 25) {
+                        badge.textContent = 'ดีมาก';
+                        badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium';
+                        wrap.className = 'w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm';
+                    } else if (pm <= 37) {
+                        badge.textContent = 'ดี';
+                        badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-medium';
+                        wrap.className = 'w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm';
+                    } else if (pm <= 50) {
+                        badge.textContent = 'ปานกลาง';
+                        badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-medium';
+                        wrap.className = 'w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm';
+                    } else {
+                        badge.textContent = 'เริ่มสูง';
+                        badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-medium';
+                        wrap.className = 'w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm';
+                    }
+                }
+            } catch {
+                document.getElementById('pmBadge').textContent = 'ออฟไลน์';
+            }
+        }
 
         async function postToScript(payload, timeoutMs = 25000) {
             const controller = new AbortController();
@@ -403,8 +574,15 @@
 
         function switchTab(tab) {
             document.getElementById('tab-bookings').classList.toggle('hidden', tab !== 'bookings');
+            document.getElementById('tab-calendar').classList.toggle('hidden', tab !== 'calendar');
             document.getElementById('tab-images').classList.toggle('hidden', tab !== 'images');
-            document.getElementById('pageTitle').textContent = tab === 'bookings' ? 'รายการจองห้องพัก' : 'จัดการรูปภาพห้องพัก';
+
+            const titles = {
+                bookings: 'รายการจองห้องพัก',
+                calendar: 'ปฏิทินการจองห้องพัก',
+                images: 'จัดการรูปภาพห้องพัก'
+            };
+            document.getElementById('pageTitle').textContent = titles[tab] || 'รายการจองห้องพัก';
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.classList.remove('bg-brand-700', 'text-white', 'font-medium');
@@ -413,6 +591,11 @@
             const activeBtn = document.getElementById(`nav-${tab}`);
             activeBtn.classList.add('bg-brand-700', 'text-white', 'font-medium');
             activeBtn.classList.remove('text-sky-100/80');
+
+            if (tab === 'calendar') {
+                renderCalendar();
+                renderSelectedDateDetails();
+            }
         }
 
         function playBeep() {
@@ -505,6 +688,10 @@
 
             tbody.innerHTML = filtered.map(b => {
                 const phoneClean = String(b.guestPhone || '').replace(/\s+/g, '');
+                const count = getGuestBookingCount(b);
+                const countBadge = count > 1
+                    ? `<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">จอง ${count} ครั้ง</span>`
+                    : `<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">1 ครั้ง</span>`;
                 return `
                     <tr onclick="openDetailModal(${b.row})"
                         class="cursor-pointer transition hover:bg-sky-50/70 ${b.unread ? 'bg-brand-50/60 font-medium' : 'bg-white'}">
@@ -521,7 +708,7 @@
                             ${calcNights(b.checkIn, b.checkOut)}
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap text-slate-900">
-                            ${escapeHtml(b.guestName || '-')}
+                            ${escapeHtml(b.guestName || '-')}${countBadge}
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap text-slate-800 tabular-nums">
                             ${escapeHtml(b.guestPhone || '-')}
@@ -548,12 +735,124 @@
             }).join('');
         }
 
+        // Calendar Functions
+        function getBookingsOnDate(isoDate) {
+            return allBookings.filter(b => {
+                if (!b.checkIn || !b.checkOut) return false;
+                return isoDate >= b.checkIn && isoDate < b.checkOut;
+            });
+        }
+
+        function changeMonth(delta) {
+            calMonth += delta;
+            if (calMonth < 0) { calMonth = 11; calYear--; }
+            if (calMonth > 11) { calMonth = 0; calYear++; }
+            renderCalendar();
+        }
+
+        function goToday() {
+            const now = new Date();
+            calYear = now.getFullYear();
+            calMonth = now.getMonth();
+            selectedDateStr = formatDateISO(now);
+            renderCalendar();
+            renderSelectedDateDetails();
+        }
+
+        function selectDate(isoStr) {
+            selectedDateStr = isoStr;
+            renderCalendar();
+            renderSelectedDateDetails();
+        }
+
+        function renderCalendar() {
+            document.getElementById('calendarMonthLabel').textContent = `${THAI_MONTHS[calMonth]} ${calYear + 543}`;
+            const grid = document.getElementById('calendarGrid');
+            const firstDay = new Date(calYear, calMonth, 1).getDay();
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            const todayIso = formatDateISO(new Date());
+
+            let html = '';
+            for (let i = 0; i < firstDay; i++) {
+                html += `<div class="h-16 sm:h-20 rounded-xl bg-slate-50/40"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayBookings = getBookingsOnDate(iso);
+                const count = dayBookings.length;
+                const isSelected = iso === selectedDateStr;
+                const isToday = iso === todayIso;
+
+                const uniqueRooms = new Set(dayBookings.map(b => b.roomType)).size;
+                let badgeHtml = '';
+                if (count > 0) {
+                    const colorClass = uniqueRooms >= 5 ? 'bg-rose-500 text-white' : 'bg-brand-600 text-white';
+                    badgeHtml = `<span class="mt-auto inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${colorClass}">${uniqueRooms} ห้อง</span>`;
+                }
+
+                html += `
+                    <button type="button" onclick="selectDate('${iso}')"
+                        class="h-16 sm:h-20 rounded-xl p-1.5 sm:p-2 border flex flex-col items-start transition text-left ${
+                            isSelected
+                                ? 'border-brand-600 bg-brand-50 ring-1 ring-brand-600'
+                                : isToday
+                                    ? 'border-sky-300 bg-sky-50/40 hover:border-brand-500'
+                                    : 'border-slate-200/80 bg-white hover:border-brand-400 hover:bg-slate-50'
+                        }">
+                        <span class="text-xs font-semibold ${isSelected ? 'text-brand-900' : isToday ? 'text-sky-700' : 'text-slate-700'}">${day}</span>
+                        ${badgeHtml}
+                    </button>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        function renderSelectedDateDetails() {
+            document.getElementById('selectedDateHeading').textContent = formatThaiDate(selectedDateStr);
+            const dayBookings = getBookingsOnDate(selectedDateStr);
+            const bookedCount = new Set(dayBookings.map(b => b.roomType)).size;
+            document.getElementById('selectedDateSummary').textContent =
+                bookedCount > 0 ? `มีห้องถูกจอง ${bookedCount} / 5 ห้อง` : 'ยังไม่มีรายการจองในวันนี้ (ว่างทุกห้อง)';
+
+            const container = document.getElementById('selectedDateRooms');
+            container.innerHTML = ROOMS.map(room => {
+                const match = dayBookings.filter(b => b.roomType === room);
+                if (match.length === 0) {
+                    return `
+                        <div class="p-3.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-600">${room}</span>
+                            <span class="text-[11px] text-emerald-600 font-medium bg-emerald-50 px-2.5 py-0.5 rounded-full">ว่าง</span>
+                        </div>
+                    `;
+                }
+                return match.map(b => {
+                    const count = getGuestBookingCount(b);
+                    return `
+                        <div onclick="openDetailModal(${b.row})" class="cursor-pointer p-3.5 rounded-xl border border-brand-200 bg-brand-50/40 hover:bg-brand-50 transition space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-brand-900">${escapeHtml(room)}</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${count > 1 ? 'bg-amber-100 text-amber-800' : 'bg-white text-slate-600 border border-slate-200'}">จอง ${count} ครั้ง</span>
+                            </div>
+                            <p class="text-sm font-medium text-slate-900">${escapeHtml(b.guestName || 'ไม่ระบุชื่อ')}</p>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+                                <span><i class="fa-solid fa-phone mr-1 text-emerald-600"></i>${escapeHtml(b.guestPhone || '-')}</span>
+                                <span><i class="fa-regular fa-calendar mr-1 text-brand-600"></i>${escapeHtml(b.checkIn)} → ${escapeHtml(b.checkOut)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }).join('');
+        }
+
         function openDetailModal(rowId) {
             const b = allBookings.find(x => x.row === rowId);
             if (!b) return;
             currentModalPhone = String(b.guestPhone || '').trim();
+            const count = getGuestBookingCount(b);
 
             document.getElementById('modalRoomBadge').textContent = b.roomType;
+            document.getElementById('modalRepeatBadge').textContent = count > 1 ? `ลูกค้าจองแล้ว ${count} ครั้ง` : 'จองครั้งที่ 1';
             document.getElementById('modalUnreadBadge').classList.toggle('hidden', !b.unread);
             document.getElementById('modalGuestName').textContent = b.guestName || 'ไม่ระบุชื่อ';
             document.getElementById('modalBookedAt').textContent = b.bookedAt ? `ส่งคำขอเมื่อ: ${b.bookedAt}` : '';
@@ -623,6 +922,10 @@
 
                 renderFilterBar();
                 renderBookings();
+                if (!document.getElementById('tab-calendar').classList.contains('hidden')) {
+                    renderCalendar();
+                    renderSelectedDateDetails();
+                }
             } catch {}
         }
 
@@ -781,6 +1084,7 @@
         function refreshAll() {
             loadBookings();
             loadImages();
+            loadWeatherAndPM();
         }
 
         checkSession();
