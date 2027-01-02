@@ -1,8 +1,132 @@
-<form id="bookingForm" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 space-y-5 shadow-sm">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เฮือน 9.5 เชียงคาน | ที่พักริมโขง</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Prompt', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0694b4',
+                            600: '#0284a3',
+                            700: '#036985',
+                            900: '#0b3948',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        body { padding-bottom: 74px; }
+        @media (min-width: 768px) { body { padding-bottom: 0; } }
+
+        @keyframes slideInLeftToRight {
+            from {
+                opacity: 0;
+                transform: translateX(-48px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+        .map-modal-enter {
+            animation: slideInLeftToRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Topbar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 h-24 flex items-center justify-between gap-6">
+            <a href="#" class="flex items-center shrink-0">
+                <img src="logo.jpg" alt="เฮือน 9.5 เชียงคาน" class="h-16 sm:h-20 w-auto object-contain">
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-600">
+                <a href="#rooms" class="hover:text-brand-700 transition">ห้องพัก</a>
+                <a href="#availability" class="hover:text-brand-700 transition">ปฏิทินห้องว่าง</a>
+                <a href="#amenities" class="hover:text-brand-700 transition">สิ่งอำนวยความสะดวก</a>
+                <a href="#booking" class="hover:text-brand-700 transition">จองห้องพัก</a>
+                <button type="button" onclick="openMapModal()" class="hover:text-brand-700 transition inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-location-dot text-brand-600"></i>
+                    <span>แผนที่</span>
+                </button>
+            </nav>
+
+            <div class="hidden md:flex items-center gap-3">
+                <a href="tel:+66926959878" class="px-4 py-2.5 text-sm font-medium text-slate-800 hover:text-brand-700 border border-slate-300 rounded-full transition">
+                    <i class="fa-solid fa-phone mr-1.5 text-brand-600"></i>092 695 9878
+                </a>
+                <button type="button" onclick="openQrModal()" class="px-5 py-2.5 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-full transition flex items-center gap-1.5">
+                    <i class="fa-brands fa-line text-base"></i>
+                    <span>แอดไลน์</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Section 1: Editorial Hero -->
+    <section class="relative bg-brand-900 text-white overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1600&q=85"
+             alt="เฮือน 9.5 เชียงคาน"
+             class="absolute inset-0 w-full h-full object-cover opacity-55">
+        <div class="absolute inset-0 bg-gradient-to-t from-brand-900/95 via-brand-900/45 to-slate-950/35"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pt-24 pb-28 md:pt-32 md:pb-36">
+            <div class="max-w-2xl space-y-6">
+                <div class="flex flex-wrap items-center gap-3 text-xs">
+                    <span class="uppercase tracking-[0.2em] text-sky-200 font-medium">Chiang Khan • 5 Rooms</span>
+                    <span class="text-white/40">|</span>
+                    <div id="pm25Badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/25 text-white">
+                        <span id="pm25Dot" class="w-2 h-2 rounded-full bg-sky-300 animate-pulse"></span>
+                        <span>PM2.5 เชียงคาน</span>
+                        <strong id="pm25Value">--</strong>
+                        <span id="pm25Status" class="text-sky-100"></span>
+                    </div>
+                </div>
+
+                <h1 class="text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.12]">
+                    เฮือน 9.5<br>
+                    <span class="font-light text-sky-100">พักผ่อนเรียบหรูริมโขง</span>
+                </h1>
+
+                <p class="text-base sm:text-lg text-slate-200 font-light max-w-xl leading-relaxed">
+                    บ้านพัก 5 ห้องโทนขาว-ฟ้าที่ออกแบบให้แสง ลม และความเงียบสงบทำงานร่วมกัน ใจกลางบรรยากาศเชียงคาน
+                </p>
+
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <a href="#rooms" class="px-7 py-3.5 rounded-full bg-white text-brand-900 text-sm font-semibold hover:bg-sky-50 transition">
+                        สำรวจ 5 ห้องพัก
+                    </a>
+                    <a href="#availability" class="px-7 py-3.5 rounded-full border border-white/40 text-white text-sm font-medium hover:bg-white/10 transition">
+                        ตรวจปฏิทินห้องว่าง
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Availability Calendar & Quick Check -->
+    <section id="availability" class="bg-slate-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 py-8 space-y-6">
+            <form id="quickBarForm" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end">
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1.5">ห้องพัก</label>
-                    <select id="roomType" required class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
+                    <label class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1">ห้องพัก</label>
+                    <select id="quickRoom" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">
                         <option value="ห้อง 1 • เฮือน 9.5">ห้อง 1 • เฮือน 9.5</option>
                         <option value="ห้อง 2 • เฮือน 9.5">ห้อง 2 • เฮือน 9.5</option>
                         <option value="ห้อง 3 • เฮือน 9.5">ห้อง 3 • เฮือน 9.5</option>
@@ -11,8 +135,216 @@
                     </select>
                 </div>
                 <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1">เช็คอิน (เลือกจากปฏิทิน)</label>
+                    <input type="date" id="quickCheckIn" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                </div>
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1">เช็คเอาท์</label>
+                    <input type="date" id="quickCheckOut" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                </div>
+                <button type="button" id="goBookingBtn" class="w-full py-2.5 px-5 rounded-lg bg-brand-700 hover:bg-brand-900 text-white text-sm font-medium transition">
+                    ใช้วันนี้ไปจองด้านล่าง
+                </button>
+            </form>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="prevMonthBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 text-sm hover:bg-slate-50">←</button>
+                        <h3 id="calMonthLabel" class="text-base font-semibold text-slate-900 min-w-[160px] text-center"></h3>
+                        <button type="button" id="nextMonthBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 text-sm hover:bg-slate-50">→</button>
+                        <span id="calLoading" class="text-xs text-slate-400 ml-2"></span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-300"></span>ว่าง</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-300"></span>ไม่ว่าง (จองแล้ว)</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-brand-700"></span>วันที่เลือก</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-medium text-slate-400">
+                    <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
+                </div>
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+                <p id="calHint" class="text-xs text-slate-500">คลิกวันเช็คอิน แล้วคลิกวันเช็คเอาท์ (นับคืนที่พักเป็นช่วงสีน้ำเงิน)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: 5 Rooms -->
+    <section id="rooms" class="max-w-7xl mx-auto px-5 sm:px-8 py-20 md:py-24">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+            <div>
+                <p class="text-xs uppercase tracking-[0.2em] text-brand-700 font-medium">Accommodations</p>
+                <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mt-1">ห้องพักทั้ง 5 ห้อง</h2>
+            </div>
+            <p class="text-sm text-slate-500 max-w-md">
+                ราคาและสิ่งอำนวยความสะดวกแสดงใต้แต่ละห้อง พร้อมอัปเดตรูปภาพจริงได้ทันที
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 mb-8">
+            <article class="group flex flex-col">
+                <div class="aspect-[16/10] overflow-hidden rounded-2xl bg-slate-100">
+                    <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80" alt="ห้อง 1 เฮือน 9.5" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                </div>
+                <div class="pt-4 flex items-baseline justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-900">ห้อง 1 • เฮือน 9.5</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">2 ท่าน • เตียง 6 ฟุต • ~28 ตร.ม.</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-lg font-semibold text-brand-700">฿xxx</span>
+                        <span class="text-xs text-slate-400">/คืน</span>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <p class="text-xs text-slate-600">แอร์ · ทีวี · ตู้เย็น · น้ำอุ่น</p>
+                    <button type="button" onclick="selectRoom('ห้อง 1 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">ดูวันว่าง & เลือกห้อง →</button>
+                </div>
+            </article>
+
+            <article class="group flex flex-col">
+                <div class="aspect-[16/10] overflow-hidden rounded-2xl bg-slate-100">
+                    <img src="https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=1000&q=80" alt="ห้อง 2 เฮือน 9.5" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                </div>
+                <div class="pt-4 flex items-baseline justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-900">ห้อง 2 • เฮือน 9.5</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">2 ท่าน • เตียง 6 ฟุต • ~30 ตร.ม.</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-lg font-semibold text-brand-700">฿xxx</span>
+                        <span class="text-xs text-slate-400">/คืน</span>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <p class="text-xs text-slate-600">แอร์ · ทีวี · ตู้เย็น · น้ำอุ่น</p>
+                    <button type="button" onclick="selectRoom('ห้อง 2 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">ดูวันว่าง & เลือกห้อง →</button>
+                </div>
+            </article>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <article class="group flex flex-col">
+                <div class="aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
+                    <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80" alt="ห้อง 3 เฮือน 9.5" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                </div>
+                <div class="pt-4 flex items-baseline justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-900">ห้อง 3 • เฮือน 9.5</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">2 ท่าน • เตียง 6 ฟุต • ~28 ตร.ม.</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-lg font-semibold text-brand-700">฿xxx</span>
+                        <span class="text-xs text-slate-400">/คืน</span>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <p class="text-xs text-slate-600">แอร์ · ทีวี · น้ำอุ่น · น้ำดื่ม</p>
+                    <button type="button" onclick="selectRoom('ห้อง 3 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">ดูวันว่าง & เลือกห้อง →</button>
+                </div>
+            </article>
+
+            <article class="group flex flex-col">
+                <div class="aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
+                    <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=900&q=80" alt="ห้อง 4 เฮือน 9.5" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                </div>
+                <div class="pt-4 flex items-baseline justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-900">ห้อง 4 • เฮือน 9.5</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">2–3 ท่าน • เตียง 6 ฟุต • ~35 ตร.ม.</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-lg font-semibold text-brand-700">฿xxx</span>
+                        <span class="text-xs text-slate-400">/คืน</span>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <p class="text-xs text-slate-600">แอร์ · ตู้เย็น · ที่จอดรถ · Wi-Fi</p>
+                    <button type="button" onclick="selectRoom('ห้อง 4 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">ดูวันว่าง & เลือกห้อง →</button>
+                </div>
+            </article>
+
+            <article class="group flex flex-col">
+                <div class="aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
+                    <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80" alt="ห้อง 5 เฮือน 9.5" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                </div>
+                <div class="pt-4 flex items-baseline justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-900">ห้อง 5 • เฮือน 9.5</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">4 ท่าน • เตียง 6 ฟุต • ~45 ตร.ม.</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-lg font-semibold text-brand-700">฿x,xxx</span>
+                        <span class="text-xs text-slate-400">/คืน</span>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <p class="text-xs text-slate-600">แอร์ · ทีวี · ตู้เย็น · ครอบครัว</p>
+                    <button type="button" onclick="selectRoom('ห้อง 5 • เฮือน 9.5')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 shrink-0">ดูวันว่าง & เลือกห้อง →</button>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- Section 4: Minimal Amenities Strip -->
+    <section id="amenities" class="border-y border-slate-200 bg-slate-50/70 py-14">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="flex items-start gap-3.5">
+                <i class="fa-solid fa-wifi text-brand-700 text-lg mt-1"></i>
+                <div>
+                    <h3 class="text-sm font-semibold">Wi-Fi ความเร็วสูง</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">ครอบคลุมทุกห้องพัก</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-3.5">
+                <i class="fa-solid fa-square-parking text-brand-700 text-lg mt-1"></i>
+                <div>
+                    <h3 class="text-sm font-semibold">ที่จอดรถ</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">สะดวก ปลอดภัย</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-3.5">
+                <i class="fa-solid fa-snowflake text-brand-700 text-lg mt-1"></i>
+                <div>
+                    <h3 class="text-sm font-semibold">เครื่องปรับอากาศ</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">เย็นสบายทุกฤดู</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-3.5">
+                <i class="fa-solid fa-shield-halved text-brand-700 text-lg mt-1"></i>
+                <div>
+                    <h3 class="text-sm font-semibold">ความเป็นส่วนตัว</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">ดูแลใกล้ชิด 5 ห้อง</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Booking Form -->
+    <section id="booking" class="max-w-4xl mx-auto px-5 sm:px-8 py-20 md:py-24">
+        <div class="text-center mb-12">
+            <p class="text-xs uppercase tracking-[0.2em] text-brand-700 font-medium">Reservation</p>
+            <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mt-1">จองห้องพักเฮือน 9.5</h2>
+            <p class="text-sm text-slate-500 mt-2">ส่งคำขอจองเพื่อยืนยันห้องว่าง หรือโทร 092 695 9878</p>
+        </div>
+
+        <form id="bookingForm" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 space-y-5 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="min-w-0">
+                    <label class="block text-xs font-medium text-slate-600 mb-1.5">ห้องพัก</label>
+                    <select id="roomType" required class="w-full min-w-0 border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
+                        <option value="ห้อง 1 • เฮือน 9.5">ห้อง 1 • เฮือน 9.5</option>
+                        <option value="ห้อง 2 • เฮือน 9.5">ห้อง 2 • เฮือน 9.5</option>
+                        <option value="ห้อง 3 • เฮือน 9.5">ห้อง 3 • เฮือน 9.5</option>
+                        <option value="ห้อง 4 • เฮือน 9.5">ห้อง 4 • เฮือน 9.5</option>
+                        <option value="ห้อง 5 • เฮือน 9.5">ห้อง 5 • เฮือน 9.5</option>
+                    </select>
+                </div>
+                <div class="min-w-0">
                     <label class="block text-xs font-medium text-slate-600 mb-1.5">จำนวนผู้เข้าพัก (สูงสุด 4 ท่าน)</label>
-                    <select id="guestCount" required class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
+                    <select id="guestCount" required class="w-full min-w-0 border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
                         <option value="1">1 ท่าน</option>
                         <option value="2" selected>2 ท่าน</option>
                         <option value="3">3 ท่าน</option>
@@ -33,24 +365,24 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
+                <div class="min-w-0">
                     <label class="block text-xs font-medium text-slate-600 mb-1.5">ชื่อ - นามสกุล</label>
-                    <input type="text" id="guestName" required placeholder="คุณสมชาย ใจดี" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
+                    <input type="text" id="guestName" required placeholder="คุณสมชาย ใจดี" class="w-full min-w-0 border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
                 </div>
-                <div>
+                <div class="min-w-0">
                     <label class="block text-xs font-medium text-slate-600 mb-1.5">เบอร์โทรศัพท์</label>
-                    <input type="tel" id="guestPhone" required placeholder="092 695 9878" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
+                    <input type="tel" id="guestPhone" required placeholder="092 695 9878" class="w-full min-w-0 border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
+                <div class="min-w-0">
                     <label class="block text-xs font-medium text-slate-600 mb-1.5">อีเมล (ถ้ามี — รับใบยืนยันการจอง)</label>
-                    <input type="email" id="guestEmail" inputmode="email" autocomplete="email" placeholder="example@gmail.com" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
+                    <input type="email" id="guestEmail" inputmode="email" autocomplete="email" placeholder="example@gmail.com" class="w-full min-w-0 border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
                 </div>
-                <div>
+                <div class="min-w-0">
                     <label class="block text-xs font-medium text-slate-600 mb-1.5">หมายเหตุ</label>
-                    <input type="text" id="note" placeholder="เวลาเข้าพักโดยประมาณ" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
+                    <input type="text" id="note" placeholder="เวลาเข้าพักโดยประมาณ" class="w-full min-w-0 border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
                 </div>
             </div>
 
@@ -59,3 +391,588 @@
             </button>
             <div id="statusMsg" class="hidden text-center text-sm p-3.5 rounded-xl"></div>
         </form>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-brand-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+                <img src="logo.jpg" alt="เฮือน 9.5 เชียงคาน" class="h-14 w-auto rounded-xl bg-white p-1 object-contain">
+                <div>
+                    <p class="text-lg font-semibold">เฮือน 9.5 เชียงคาน</p>
+                    <p class="text-sm text-sky-200 font-light mt-1">อำเภอเชียงคาน จังหวัดเลย</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a href="tel:+66926959878" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-sm transition">
+                    <i class="fa-solid fa-phone mr-1.5"></i>092 695 9878
+                </a>
+                <button type="button" onclick="openMapModal()" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-sm transition">
+                    <i class="fa-solid fa-location-dot mr-1.5"></i>แผนที่
+                </button>
+                <button type="button" onclick="openQrModal()" class="px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+                    <i class="fa-brands fa-line mr-1.5"></i>แอดไลน์
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Sticky Bar -->
+    <div class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 grid grid-cols-3 gap-2">
+        <a href="tel:+66926959878" class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-slate-100 text-slate-900 text-xs font-medium">
+            <i class="fa-solid fa-phone text-brand-700"></i>โทรออก
+        </a>
+        <button type="button" onclick="openMapModal()" class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-slate-100 text-slate-900 text-xs font-medium">
+            <i class="fa-solid fa-location-dot text-brand-700"></i>แผนที่
+        </button>
+        <a href="#booking" class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-brand-700 text-white text-xs font-medium">
+            จองเลย
+        </a>
+    </div>
+
+    <!-- LINE QR Code Modal -->
+    <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeQrModal()">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-8 text-center shadow-2xl relative space-y-4">
+            <button type="button" onclick="closeQrModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                <i class="fa-brands fa-line"></i> แอดไลน์เฮือน 9.5
+            </span>
+            <h3 class="text-xl font-semibold text-slate-900">092 695 9878</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">
+                สแกน QR Code เพื่อบันทึก/โทรเบอร์ หรือคัดลอกเบอร์ไปค้นหาในแอป LINE
+            </p>
+
+            <div class="flex justify-center py-2">
+                <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-sm inline-block">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=BEGIN%3AVCARD%0AVERSION%3A3.0%0AFN%3A%E0%B9%80%E0%B8%AE%E0%B8%B7%E0%B8%AD%E0%B8%99%209.5%20%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%99%0ATEL%3A%2B66926959878%0AEND%3AVCARD"
+                         alt="QR Code แอดไลน์ เฮือน 9.5"
+                         class="w-44 h-44 object-contain">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="copyPhone()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition">
+                    <i class="fa-regular fa-copy mr-1"></i>คัดลอกเบอร์
+                </button>
+                <a href="tel:+66926959878" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white transition flex items-center justify-center">
+                    <i class="fa-solid fa-phone mr-1"></i>โทรออก
+                </a>
+            </div>
+            <p id="copyStatus" class="text-[11px] text-emerald-700 h-4"></p>
+        </div>
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div id="galleryModal" class="hidden fixed inset-0 z-50 bg-white/95 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeRoomGallery()">
+        <button type="button" onclick="closeRoomGallery()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-lg flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <button type="button" onclick="stepRoomGallery(-1)" class="absolute left-3 sm:left-6 w-11 h-11 rounded-full bg-white hover:bg-slate-100 border border-slate-200 shadow-sm text-slate-700 text-lg flex items-center justify-center transition">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="max-w-4xl w-full text-center space-y-3">
+            <img id="galleryModalImg" src="" alt="รูปห้องพัก" class="max-h-[75vh] w-auto mx-auto rounded-2xl object-contain shadow-xl border border-slate-200 bg-white">
+            <p id="galleryModalCaption" class="text-sm text-slate-800 font-medium"></p>
+        </div>
+        <button type="button" onclick="stepRoomGallery(1)" class="absolute right-3 sm:right-6 w-11 h-11 rounded-full bg-white hover:bg-slate-100 border border-slate-200 shadow-sm text-slate-700 text-lg flex items-center justify-center transition">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <!-- Map Popup Modal -->
+    <div id="mapModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeMapModal()">
+        <div id="mapModalCard" class="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 bg-brand-900 text-white flex items-center justify-between gap-4">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.18em] text-sky-200">Google Maps • Chiang Khan</p>
+                    <h3 class="text-lg font-semibold">แผนที่เฮือน 9.5 เชียงคาน</h3>
+                </div>
+                <button type="button" onclick="closeMapModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+                <div class="aspect-[16/10] w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
+                    <iframe
+                        id="googleMapIframe"
+                        src="https://maps.google.com/maps?q=%E0%B9%80%E0%B8%AE%E0%B8%B7%E0%B8%AD%E0%B8%99%209.5%20%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%99%20%E0%B8%88.%E0%B9%80%E0%B8%A5%E0%B8%A2&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                        class="w-full h-full border-0"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                    <div class="text-xs text-slate-600">
+                        <p class="font-medium text-slate-900">อำเภอเชียงคาน จังหวัดเลย</p>
+                        <p class="text-slate-500">กดปุ่มนำทางเพื่อเปิด Google Maps และเริ่มเส้นทาง</p>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <button type="button" onclick="closeMapModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+                            ปิด
+                        </button>
+                        <a
+                            href="https://maps.app.goo.gl/StpLQCW7uUgfmMLD8"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-900 text-white text-xs font-semibold transition inline-flex items-center gap-2">
+                            <i class="fa-solid fa-diamond-turn-right"></i>
+                            <span>กดนำทาง</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5YuzKIB_3SFq98_pVFjiC9A_XWJ9R52yhtm4-U-l9B6yaqP7cDfVOXDBmdUQnS4Sv/exec";
+        const SYNC_KEY = "huean95_booking_updated";
+        const SYNC_CHANNEL = "huean95_sync";
+
+        const ROOM_SPECS = {
+            'ห้อง 1 • เฮือน 9.5': '2 ท่าน • เตียง 6 ฟุต • ~28 ตร.ม.',
+            'ห้อง 2 • เฮือน 9.5': '2 ท่าน • เตียง 6 ฟุต • ~30 ตร.ม.',
+            'ห้อง 3 • เฮือน 9.5': '2 ท่าน • เตียง 6 ฟุต • ~28 ตร.ม.',
+            'ห้อง 4 • เฮือน 9.5': '2–3 ท่าน • เตียง 6 ฟุต • ~35 ตร.ม.',
+            'ห้อง 5 • เฮือน 9.5': '4 ท่าน • เตียง 6 ฟุต • ~45 ตร.ม.'
+        };
+
+        function broadcastBookingUpdate() {
+            const stamp = String(Date.now());
+            try { localStorage.setItem(SYNC_KEY, stamp); } catch {}
+            try {
+                if ('BroadcastChannel' in window) {
+                    const ch = new BroadcastChannel(SYNC_CHANNEL);
+                    ch.postMessage({ type: 'BOOKING_UPDATED', at: stamp });
+                    ch.close();
+                }
+            } catch {}
+        }
+
+        function openQrModal() { document.getElementById('qrModal').classList.remove('hidden'); }
+        function closeQrModal() { document.getElementById('qrModal').classList.add('hidden'); }
+        function openMapModal() {
+            const modal = document.getElementById('mapModal');
+            const card = document.getElementById('mapModalCard');
+            modal.classList.remove('hidden');
+            card.classList.remove('map-modal-enter');
+            void card.offsetWidth;
+            card.classList.add('map-modal-enter');
+        }
+        function closeMapModal() { document.getElementById('mapModal').classList.add('hidden'); }
+        function copyPhone() {
+            if (navigator.clipboard) navigator.clipboard.writeText('0926959878');
+            const el = document.getElementById('copyStatus');
+            el.textContent = 'คัดลอก 0926959878 แล้ว';
+            setTimeout(() => { el.textContent = ''; }, 2500);
+        }
+
+        function selectRoom(roomName) {
+            document.getElementById('quickRoom').value = roomName;
+            document.getElementById('roomType').value = roomName;
+            pickedStart = '';
+            pickedEnd = '';
+            fetchBookedDates(roomName);
+            document.getElementById('availability').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function loadChiangKhanPM25() {
+            const valEl = document.getElementById('pm25Value');
+            const statusEl = document.getElementById('pm25Status');
+            const dotEl = document.getElementById('pm25Dot');
+            try {
+                const res = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=17.8936&longitude=101.6594&current=pm2_5&timezone=Asia%2FBangkok');
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                const pm25 = Number(data?.current?.pm2_5);
+                if (Number.isNaN(pm25)) throw new Error();
+                valEl.textContent = `${pm25.toFixed(1)} µg/m³`;
+                if (pm25 <= 25) {
+                    statusEl.textContent = 'อากาศดี';
+                    dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                } else if (pm25 <= 37.5) {
+                    statusEl.textContent = 'ปานกลาง';
+                    dotEl.className = 'w-2 h-2 rounded-full bg-amber-300';
+                } else {
+                    statusEl.textContent = 'เริ่มมีผล';
+                    dotEl.className = 'w-2 h-2 rounded-full bg-rose-400';
+                }
+            } catch {
+                valEl.textContent = 'N/A';
+                dotEl.className = 'w-2 h-2 rounded-full bg-slate-300';
+            }
+        }
+        loadChiangKhanPM25();
+
+        let calYear = new Date().getFullYear();
+        let calMonth = new Date().getMonth();
+        let bookedRangesByRoom = {};
+        let bookedRanges = [];
+        let pickedStart = '';
+        let pickedEnd = '';
+        let isFetchingCalendar = false;
+
+        function toISO(y, m, d) {
+            return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+        function formatLocalISO(dateObj) {
+            return toISO(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+        }
+        function isNightBooked(nightISO, ranges = bookedRanges) {
+            return ranges.some(r => nightISO >= r.checkIn && nightISO < r.checkOut);
+        }
+        function rangeHasBookedNight(startISO, endISO, ranges = bookedRanges) {
+            const [sy, sm, sd] = startISO.split('-').map(Number);
+            const [ey, em, ed] = endISO.split('-').map(Number);
+            const cur = new Date(sy, sm - 1, sd);
+            const end = new Date(ey, em - 1, ed);
+            while (cur < end) {
+                if (isNightBooked(formatLocalISO(cur), ranges)) return true;
+                cur.setDate(cur.getDate() + 1);
+            }
+            return false;
+        }
+
+        async function fetchBookedDates(roomName, silent = false) {
+            if (!roomName || isFetchingCalendar) return;
+            isFetchingCalendar = true;
+            const loadingEl = document.getElementById('calLoading');
+            if (!silent) loadingEl.textContent = 'กำลังโหลดตารางห้อง...';
+            try {
+                const url = `${SCRIPT_URL}?room=${encodeURIComponent(roomName)}&t=${Date.now()}`;
+                const res = await fetch(url, { cache: 'no-store' });
+                const data = await res.json();
+                const ranges = (data && data.status === 'success' && Array.isArray(data.booked)) ? data.booked : [];
+                bookedRangesByRoom[roomName] = ranges;
+                if (document.getElementById('quickRoom').value === roomName) {
+                    bookedRanges = ranges;
+                }
+                loadingEl.textContent = '';
+            } catch {
+                bookedRanges = bookedRangesByRoom[roomName] || [];
+                if (!silent) loadingEl.textContent = 'โหลดตารางไม่ได้ (ตรวจ doGet & Deploy)';
+            } finally {
+                isFetchingCalendar = false;
+            }
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const label = document.getElementById('calMonthLabel');
+            const hint = document.getElementById('calHint');
+            const monthNames = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+            label.textContent = `${monthNames[calMonth]} ${calYear + 543}`;
+
+            const firstDay = new Date(calYear, calMonth, 1).getDay();
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            const daysInPrevMonth = new Date(calYear, calMonth, 0).getDate();
+            const todayISO = formatLocalISO(new Date());
+
+            grid.innerHTML = '';
+
+            function createDayCell(y, m, d, isOtherMonth) {
+                const dateObj = new Date(y, m, d);
+                const iso = formatLocalISO(dateObj);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+
+                const isPast = iso < todayISO;
+                const isBooked = isNightBooked(iso);
+                const isSelected = (pickedStart && pickedEnd && iso >= pickedStart && iso <= pickedEnd) || iso === pickedStart;
+
+                btn.className = 'h-12 rounded-xl flex items-center justify-center transition ';
+
+                if (isOtherMonth) {
+                    btn.className += 'bg-slate-50/50 border border-slate-100 ';
+                    if (isBooked) {
+                        btn.disabled = true;
+                        btn.className += 'cursor-not-allowed ';
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium bg-rose-100/70 text-rose-500 border border-rose-200/80">${d}</span>`;
+                    } else if (isSelected) {
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold bg-brand-700 text-white">${d}</span>`;
+                    } else {
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs text-slate-400">${d}</span>`;
+                        if (isPast) {
+                            btn.disabled = true;
+                            btn.className += 'cursor-not-allowed opacity-60';
+                        } else {
+                            btn.className += 'hover:bg-slate-100';
+                        }
+                    }
+                } else {
+                    if (isPast) {
+                        btn.disabled = true;
+                        btn.className += 'bg-slate-50 border border-slate-100 cursor-not-allowed';
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs text-slate-300">${d}</span>`;
+                    } else if (isBooked) {
+                        btn.disabled = true;
+                        btn.className += 'bg-rose-50/60 border border-rose-200 cursor-not-allowed';
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-300">${d}</span>`;
+                    } else if (isSelected) {
+                        btn.className += 'bg-sky-50 border border-brand-700';
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold bg-brand-700 text-white shadow-sm">${d}</span>`;
+                    } else {
+                        btn.className += 'bg-emerald-50/70 border border-emerald-200 hover:bg-emerald-100';
+                        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium text-emerald-900">${d}</span>`;
+                    }
+                }
+
+                if (!btn.disabled) {
+                    btn.addEventListener('click', () => {
+                        if (!pickedStart || (pickedStart && pickedEnd)) {
+                            pickedStart = iso;
+                            pickedEnd = '';
+                            document.getElementById('quickCheckIn').value = iso;
+                            document.getElementById('quickCheckOut').value = '';
+                            hint.textContent = `เลือกเช็คอิน ${iso} แล้ว — เลือกวันเช็คเอาท์ต่อ`;
+                        } else if (iso <= pickedStart) {
+                            pickedStart = iso;
+                            pickedEnd = '';
+                            document.getElementById('quickCheckIn').value = iso;
+                            document.getElementById('quickCheckOut').value = '';
+                        } else if (rangeHasBookedNight(pickedStart, iso)) {
+                            pickedStart = iso;
+                            pickedEnd = '';
+                            document.getElementById('quickCheckIn').value = iso;
+                            document.getElementById('quickCheckOut').value = '';
+                            hint.textContent = 'ช่วงที่เลือกมีวันไม่ว่างคั่นอยู่ ระบบรีเซ็ตวันเช็คอินให้ใหม่';
+                        } else {
+                            pickedEnd = iso;
+                            document.getElementById('quickCheckOut').value = iso;
+                            syncToBookingForm();
+                            hint.textContent = `เลือกช่วง ${pickedStart} ถึง ${pickedEnd} แล้ว (ว่างทุกคืน)`;
+                        }
+                        renderCalendar();
+                    });
+                }
+
+                return btn;
+            }
+
+            for (let i = firstDay - 1; i >= 0; i--) grid.appendChild(createDayCell(calYear, calMonth - 1, daysInPrevMonth - i, true));
+            for (let d = 1; d <= daysInMonth; d++) grid.appendChild(createDayCell(calYear, calMonth, d, false));
+            const remaining = (7 - ((firstDay + daysInMonth) % 7)) % 7;
+            for (let d = 1; d <= remaining; d++) grid.appendChild(createDayCell(calYear, calMonth + 1, d, true));
+        }
+
+        function syncToBookingForm() {
+            const room = document.getElementById('quickRoom').value;
+            document.getElementById('roomType').value = room;
+            if (document.getElementById('quickCheckIn').value) document.getElementById('checkIn').value = document.getElementById('quickCheckIn').value;
+            if (document.getElementById('quickCheckOut').value) document.getElementById('checkOut').value = document.getElementById('quickCheckOut').value;
+        }
+
+        document.getElementById('quickRoom').addEventListener('change', function() {
+            pickedStart = '';
+            pickedEnd = '';
+            document.getElementById('roomType').value = this.value;
+            fetchBookedDates(this.value);
+        });
+        document.getElementById('quickCheckIn').addEventListener('change', function() {
+            pickedStart = this.value;
+            pickedEnd = document.getElementById('quickCheckOut').value;
+            renderCalendar();
+        });
+        document.getElementById('quickCheckOut').addEventListener('change', function() {
+            pickedEnd = this.value;
+            renderCalendar();
+        });
+        document.getElementById('prevMonthBtn').addEventListener('click', () => {
+            calMonth--;
+            if (calMonth < 0) { calMonth = 11; calYear--; }
+            renderCalendar();
+        });
+        document.getElementById('nextMonthBtn').addEventListener('click', () => {
+            calMonth++;
+            if (calMonth > 11) { calMonth = 0; calYear++; }
+            renderCalendar();
+        });
+        document.getElementById('goBookingBtn').addEventListener('click', () => {
+            syncToBookingForm();
+            document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+        });
+        document.getElementById('roomType').addEventListener('change', function() {
+            document.getElementById('quickRoom').value = this.value;
+            pickedStart = '';
+            pickedEnd = '';
+            fetchBookedDates(this.value);
+        });
+
+        document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMsg');
+
+            const roomType = document.getElementById('roomType').value;
+            const checkIn = document.getElementById('checkIn').value;
+            const checkOut = document.getElementById('checkOut').value;
+            const guestCount = Math.min(4, Math.max(1, Number(document.getElementById('guestCount').value || 2)));
+            const guestEmail = document.getElementById('guestEmail').value.trim();
+
+            if (checkOut <= checkIn) {
+                statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 block";
+                statusMsg.textContent = "วันเช็คเอาท์ต้องหลังวันเช็คอินอย่างน้อย 1 คืนครับ";
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+            if (guestEmail && !emailRegex.test(guestEmail)) {
+                statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 block";
+                statusMsg.textContent = "รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง หรือเว้นว่างไว้ได้ครับ";
+                return;
+            }
+
+            const roomRanges = bookedRangesByRoom[roomType];
+            if (Array.isArray(roomRanges) && rangeHasBookedNight(checkIn, checkOut, roomRanges)) {
+                statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 block";
+                statusMsg.textContent = "ช่วงวันที่เลือกมีบางคืนถูกจองไปแล้ว กรุณาเลือกวันว่างจากปฏิทินด้านบน";
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'กำลังส่งข้อมูล...';
+
+            const payload = {
+                roomType,
+                checkIn,
+                checkOut,
+                guestCount,
+                guestName: document.getElementById('guestName').value.trim(),
+                guestPhone: document.getElementById('guestPhone').value.trim(),
+                guestEmail,
+                note: document.getElementById('note').value.trim()
+            };
+
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 20000);
+            try {
+                try {
+                    await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        signal: controller.signal,
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                } catch {
+                    await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                } finally {
+                    clearTimeout(timer);
+                }
+
+                statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 block";
+                statusMsg.textContent = `ได้รับข้อมูลการจอง (${guestCount} ท่าน) แล้วครับ ทางที่พักจะติดต่อยืนยันห้องว่างโดยเร็ว`;
+                this.reset();
+                document.getElementById('guestCount').value = '2';
+                pickedStart = '';
+                pickedEnd = '';
+                broadcastBookingUpdate();
+                setTimeout(() => fetchBookedDates(roomType, true), 1200);
+            } catch {
+                statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 block";
+                statusMsg.textContent = "ส่งไม่สำเร็จ กรุณาลองใหม่หรือโทร 092 695 9878";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'ส่งคำขอจองห้องพัก';
+            }
+        });
+
+        let roomImagesMap = {};
+        let currentGalleryList = [];
+        let currentGalleryIndex = 0;
+        let currentGalleryRoom = '';
+
+        async function loadRoomImagesForHome() {
+            try {
+                const res = await fetch(`${SCRIPT_URL}?action=getImages&t=${Date.now()}`, { cache: 'no-store' });
+                const data = await res.json();
+                if (data.status !== 'success' || !data.images) return;
+                roomImagesMap = data.images;
+
+                document.querySelectorAll('#rooms article').forEach(card => {
+                    const titleEl = card.querySelector('h3');
+                    const imgEl = card.querySelector('img');
+                    if (!titleEl || !imgEl) return;
+                    const roomName = titleEl.textContent.trim();
+                    const list = roomImagesMap[roomName];
+                    if (Array.isArray(list) && list.length > 0) {
+                        imgEl.src = list[0].url;
+                        imgEl.dataset.fallback = list[0].fileId ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(list[0].fileId)}&sz=w1000` : '';
+                        imgEl.onerror = function() {
+                            if (this.dataset.fallback && this.src !== this.dataset.fallback) this.src = this.dataset.fallback;
+                        };
+                        imgEl.classList.add('cursor-pointer');
+                        imgEl.title = `คลิกดูรูปภาพ (${list.length} รูป)`;
+                        imgEl.onclick = () => openRoomGallery(roomName);
+                    }
+                });
+            } catch {}
+        }
+
+        function openRoomGallery(roomName) {
+            const list = roomImagesMap[roomName] || [];
+            if (!list.length) return;
+            currentGalleryRoom = roomName;
+            currentGalleryList = list;
+            currentGalleryIndex = 0;
+            renderGalleryModal();
+            document.getElementById('galleryModal').classList.remove('hidden');
+        }
+        function closeRoomGallery() { document.getElementById('galleryModal').classList.add('hidden'); }
+        function stepRoomGallery(dir) {
+            if (!currentGalleryList.length) return;
+            currentGalleryIndex = (currentGalleryIndex + dir + currentGalleryList.length) % currentGalleryList.length;
+            renderGalleryModal();
+        }
+        function renderGalleryModal() {
+            const item = currentGalleryList[currentGalleryIndex];
+            const img = document.getElementById('galleryModalImg');
+            img.src = item.url;
+            const spec = ROOM_SPECS[currentGalleryRoom] ? ` • ${ROOM_SPECS[currentGalleryRoom]}` : '';
+            document.getElementById('galleryModalCaption').textContent = `${currentGalleryRoom}${spec} • รูปที่ ${currentGalleryIndex + 1} / ${currentGalleryList.length}`;
+        }
+
+        function syncCurrentRoomAvailability() {
+            const activeRoom = document.getElementById('quickRoom').value;
+            fetchBookedDates(activeRoom, true);
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === SYNC_KEY) syncCurrentRoomAvailability();
+        });
+
+        if ('BroadcastChannel' in window) {
+            const syncChannel = new BroadcastChannel(SYNC_CHANNEL);
+            syncChannel.onmessage = (ev) => {
+                if (ev.data && ev.data.type === 'BOOKING_UPDATED') {
+                    syncCurrentRoomAvailability();
+                }
+            };
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') syncCurrentRoomAvailability();
+        });
+
+        setInterval(() => {
+            if (document.visibilityState === 'visible') syncCurrentRoomAvailability();
+        }, 15000);
+
+        fetchBookedDates(document.getElementById('quickRoom').value);
+        loadRoomImagesForHome();
+    </script>
+</body>
+</html>
