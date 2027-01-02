@@ -155,7 +155,7 @@
 
             <!-- Tab 1: Bookings -->
             <section id="tab-bookings" class="space-y-5">
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div class="bg-white border border-slate-200 rounded-2xl p-5">
                         <p class="text-xs text-slate-500">การจองทั้งหมด</p>
                         <p id="statTotal" class="text-2xl font-semibold text-brand-900 mt-1">0</p>
@@ -164,10 +164,31 @@
                         <p class="text-xs text-slate-500">รายการใหม่ (ยังไม่อ่าน)</p>
                         <p id="statUnread" class="text-2xl font-semibold text-rose-600 mt-1">0</p>
                     </div>
-                    <div class="bg-white border border-slate-200 rounded-2xl p-5 col-span-2 md:col-span-1">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                        <p class="text-xs text-slate-500">ยกเลิกแล้ว</p>
+                        <p id="statCancelled" class="text-2xl font-semibold text-amber-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5">
                         <p class="text-xs text-slate-500">รูปภาพในระบบทั้งหมด</p>
                         <p id="statImages" class="text-2xl font-semibold text-brand-700 mt-1">0</p>
                     </div>
+                </div>
+
+                <!-- Inbox / Mail Alert Cards (สวยๆ คลิกดูรายละเอียดได้) -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+                                <i class="fa-solid fa-envelope-open-text text-sm"></i>
+                            </span>
+                            <div>
+                                <h2 class="text-sm font-semibold text-brand-900">กล่องแจ้งเตือนการจอง (Mail Alert)</h2>
+                                <p class="text-[11px] text-slate-400">คลิกที่การ์ดเพื่อเปิดดูรายละเอียดและจัดการทันที</p>
+                            </div>
+                        </div>
+                        <span id="mailAlertCount" class="text-xs font-semibold px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">0 ฉบับใหม่</span>
+                    </div>
+                    <div id="mailAlertsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
                 </div>
 
                 <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
@@ -176,13 +197,14 @@
                         <div class="flex items-center gap-2">
                             <div class="relative flex-1 sm:w-64">
                                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                <input type="text" id="bookingSearch" oninput="renderBookings()" placeholder="ค้นหาชื่อ / เบอร์โทร / LINE..."
+                                <input type="text" id="bookingSearch" oninput="renderBookings()" placeholder="ค้นหาชื่อ / เบอร์โทร / อีเมล..."
                                        class="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:border-brand-600">
                             </div>
                             <select id="statusFilter" onchange="renderBookings()" class="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50 focus:outline-none focus:border-brand-600">
                                 <option value="ALL">ทุกสถานะ</option>
                                 <option value="UNREAD">ยังไม่อ่าน</option>
                                 <option value="READ">อ่านแล้ว</option>
+                                <option value="CANCELLED">ยกเลิกแล้ว</option>
                             </select>
                         </div>
                     </div>
@@ -206,7 +228,7 @@
                                     <th class="py-3.5 px-4 whitespace-nowrap text-center">คืน</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap">ชื่อผู้จอง (ประวัติ)</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap">เบอร์โทร</th>
-                                    <th class="py-3.5 px-4 whitespace-nowrap">LINE ID</th>
+                                    <th class="py-3.5 px-4 whitespace-nowrap">อีเมล</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap text-center">สถานะ</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap text-right">จัดการ</th>
                                 </tr>
@@ -306,7 +328,7 @@
 
     <!-- Booking Detail Modal -->
     <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeDetailModal()">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative space-y-5">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative space-y-5 max-h-[92vh] overflow-y-auto">
             <button type="button" onclick="closeDetailModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -316,6 +338,7 @@
                     <span id="modalRoomBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-brand-100 text-brand-900"></span>
                     <span id="modalRepeatBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200"></span>
                     <span id="modalUnreadBadge" class="hidden text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white">ใหม่</span>
+                    <span id="modalCancelledBadge" class="hidden text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">ยกเลิกแล้ว</span>
                 </div>
                 <h3 id="modalGuestName" class="text-xl font-semibold text-slate-900 pt-1"></h3>
                 <p id="modalBookedAt" class="text-[11px] text-slate-400"></p>
@@ -353,10 +376,13 @@
                 </div>
 
                 <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200">
-                    <div class="min-w-0">
-                        <p class="text-[11px] text-slate-400">LINE ID</p>
-                        <p id="modalLineId" class="font-medium text-slate-800 truncate"></p>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] text-slate-400">อีเมล (Email)</p>
+                        <p id="modalEmail" class="font-medium text-slate-800 truncate"></p>
                     </div>
+                    <button type="button" onclick="copyModalEmail()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 transition shrink-0">
+                        <i class="fa-regular fa-copy mr-1"></i>คัดลอก
+                    </button>
                 </div>
 
                 <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
@@ -365,13 +391,37 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-end gap-2.5 pt-2">
-                <button type="button" id="modalMarkReadBtn" class="hidden px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-900 text-white text-xs font-semibold transition">
-                    <i class="fa-solid fa-check mr-1.5"></i>รับทราบแล้ว (ทำเครื่องหมายว่าอ่านแล้ว)
+            <!-- Cancel Confirmation Box -->
+            <div id="cancelConfirmBox" class="hidden p-4 rounded-2xl border border-rose-200 bg-rose-50 space-y-3">
+                <div class="flex items-start gap-2.5">
+                    <i class="fa-solid fa-triangle-exclamation text-rose-600 mt-0.5"></i>
+                    <div class="text-xs">
+                        <p class="font-semibold text-rose-900">ยืนยันการยกเลิกการจองนี้?</p>
+                        <p class="text-rose-700/90 mt-0.5">ระบบจะอัปเดตสถานะเป็นยกเลิกในชีตและคืนวันว่างบนปฏิทิน</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button" onclick="toggleCancelConfirm(false)" class="px-3.5 py-2 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-medium hover:bg-rose-100/60 transition">
+                        ไม่ยกเลิก
+                    </button>
+                    <button type="button" id="confirmCancelBtn" onclick="confirmCancelBooking()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+                        <i class="fa-solid fa-ban mr-1"></i>ยืนยันยกเลิกการจอง
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <button type="button" id="modalCancelTriggerBtn" onclick="toggleCancelConfirm(true)" class="px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                    <i class="fa-solid fa-ban mr-1.5"></i>ยกเลิกการจอง
                 </button>
-                <button type="button" onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                    ปิดหน้าต่าง
-                </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" id="modalMarkReadBtn" class="hidden px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-900 text-white text-xs font-semibold transition">
+                        <i class="fa-solid fa-check mr-1.5"></i>รับทราบแล้ว
+                    </button>
+                    <button type="button" onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                        ปิดหน้าต่าง
+                    </button>
+                </div>
             </div>
             <p id="modalCopyToast" class="text-center text-[11px] text-emerald-700 h-3"></p>
         </div>
@@ -394,6 +444,7 @@
         let lastUnreadCount = 0;
         let selectedDims = '';
         let currentModalPhone = '';
+        let currentModalEmail = '';
         let activeModalRow = null;
         let isRefreshing = false;
 
@@ -410,19 +461,56 @@
         }
 
         function formatThaiDate(isoStr) {
-            if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || '-';
-            const [y, m, d] = isoStr.split('-').map(Number);
-            return `${d} ${THAI_MONTHS[m - 1]} ${y + 543}`;
+            if (!isoStr) return '-';
+            const match = String(isoStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (match) {
+                const y = Number(match[1]);
+                const m = Number(match[2]);
+                const d = Number(match[3]);
+                if (m >= 1 && m <= 12) return `${d} ${THAI_MONTHS[m - 1]} ${y + 543}`;
+            }
+            return isoStr;
+        }
+
+        function formatThaiDateTime(raw) {
+            if (!raw) return '-';
+            const s = String(raw).trim();
+            // รองรับรูปแบบ DD/MM/YYYY, HH:mm:ss หรือ DD/MM/YYYY HH:mm:ss
+            const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[,\s]+(\d{1,2}:\d{2}(?::\d{2})?))?/);
+            if (m) {
+                const day = Number(m[1]);
+                const month = Number(m[2]);
+                let year = Number(m[3]);
+                if (year < 2400) year += 543;
+                const timePart = m[4] ? ` เวลา ${m[4]} น.` : '';
+                if (month >= 1 && month <= 12) {
+                    return `${day} ${THAI_MONTHS[month - 1]} ${year}${timePart}`;
+                }
+            }
+            return s;
+        }
+
+        function getBookingEmail(b) {
+            return String(b.guestEmail || b.email || b.mail || b.lineId || '').trim();
+        }
+
+        function isCancelledBooking(b) {
+            const status = String(b.status || '').toLowerCase();
+            const note = String(b.note || '').toLowerCase();
+            return status.includes('cancel') || status.includes('ยกเลิก') || note.includes('[cancelled]') || note.includes('ยกเลิกการจอง');
         }
 
         function getGuestBookingCount(b) {
             const targetPhone = String(b.guestPhone || '').replace(/\D/g, '');
+            const targetEmail = getBookingEmail(b).toLowerCase();
             const targetName = String(b.guestName || '').trim().toLowerCase().replace(/\s+/g, ' ');
-            if (!targetPhone && !targetName) return 1;
+            if (!targetPhone && !targetEmail && !targetName) return 1;
             return allBookings.filter(item => {
                 const p = String(item.guestPhone || '').replace(/\D/g, '');
+                const em = getBookingEmail(item).toLowerCase();
                 const n = String(item.guestName || '').trim().toLowerCase().replace(/\s+/g, ' ');
                 if (targetPhone && p && p === targetPhone) return true;
+                if (targetEmail && em && em === targetEmail) return true;
                 if (targetName && n && n === targetName) return true;
                 return false;
             }).length;
@@ -657,6 +745,48 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function renderMailAlerts() {
+            const grid = document.getElementById('mailAlertsGrid');
+            const countBadge = document.getElementById('mailAlertCount');
+            const alerts = allBookings.filter(b => b.unread && !isCancelledBooking(b));
+            countBadge.textContent = `${alerts.length} ฉบับใหม่`;
+            countBadge.className = alerts.length
+                ? 'text-xs font-semibold px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200'
+                : 'text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+
+            if (!alerts.length) {
+                grid.innerHTML = `
+                    <div class="col-span-full rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-center text-xs text-slate-500">
+                        ไม่มีอีเมลแจ้งเตือนการจองใหม่ที่ยังไม่อ่าน
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = alerts.slice(0, 6).map(b => {
+                const email = getBookingEmail(b) || 'ไม่ระบุอีเมล';
+                return `
+                    <button type="button" onclick="openDetailModal(${b.row})"
+                        class="text-left group rounded-2xl border border-rose-200/80 bg-gradient-to-br from-rose-50/70 via-white to-brand-50/40 hover:border-brand-600 hover:shadow-md p-4 transition space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-100 text-brand-900">
+                                <i class="fa-solid fa-envelope text-[10px]"></i> ${escapeHtml(b.roomType)}
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white shrink-0">ใหม่</span>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-900 group-hover:text-brand-700 transition truncate">${escapeHtml(b.guestName || '-')}</p>
+                            <p class="text-xs text-slate-500 truncate">${escapeHtml(email)}</p>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-600 pt-1 border-t border-slate-100">
+                            <span>${formatThaiDate(b.checkIn)} - ${formatThaiDate(b.checkOut)}</span>
+                            <span class="font-semibold text-brand-700">เปิดดู →</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
         function renderBookings() {
             const tbody = document.getElementById('bookingTableBody');
             const search = (document.getElementById('bookingSearch').value || '').trim().toLowerCase();
@@ -664,10 +794,13 @@
 
             const filtered = allBookings.filter(b => {
                 if (activeRoomFilter !== 'ALL' && b.roomType !== activeRoomFilter) return false;
-                if (statusFilter === 'UNREAD' && !b.unread) return false;
-                if (statusFilter === 'READ' && b.unread) return false;
+                const cancelled = isCancelledBooking(b);
+                if (statusFilter === 'CANCELLED' && !cancelled) return false;
+                if (statusFilter === 'UNREAD' && (!b.unread || cancelled)) return false;
+                if (statusFilter === 'READ' && (b.unread || cancelled)) return false;
                 if (search) {
-                    const hay = `${b.roomType} ${b.guestName} ${b.guestPhone} ${b.lineId} ${b.checkIn} ${b.checkOut} ${b.note}`.toLowerCase();
+                    const email = getBookingEmail(b);
+                    const hay = `${b.roomType} ${b.guestName} ${b.guestPhone} ${email} ${b.checkIn} ${b.checkOut} ${b.note}`.toLowerCase();
                     if (!hay.includes(search)) return false;
                 }
                 return true;
@@ -685,31 +818,40 @@
             tbody.innerHTML = filtered.map(b => {
                 const count = getGuestBookingCount(b);
                 const nights = calcNights(b.checkIn, b.checkOut);
-                const statusBadge = b.unread
-                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">ใหม่</span>`
-                    : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">อ่านแล้ว</span>`;
+                const cancelled = isCancelledBooking(b);
+                const email = getBookingEmail(b) || '-';
+
+                const statusBadge = cancelled
+                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700">ยกเลิกแล้ว</span>`
+                    : b.unread
+                        ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">ยังไม่อ่าน</span>`
+                        : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">อ่านแล้ว</span>`;
 
                 const repeatTag = count > 1
                     ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">จอง ${count} ครั้ง</span>`
                     : '';
 
-                const markBtn = b.unread
+                const markBtn = (!cancelled && b.unread)
                     ? `<button type="button" onclick="event.stopPropagation(); markBookingRead(${b.row})" class="px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-900 text-white text-xs font-medium transition">รับทราบ</button>`
                     : `<button type="button" onclick="event.stopPropagation(); openDetailModal(${b.row})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">ดู</button>`;
 
                 return `
-                    <tr onclick="openDetailModal(${b.row})" class="cursor-pointer transition ${b.unread ? 'bg-rose-50/40 hover:bg-rose-50/80' : 'hover:bg-slate-50'}">
+                    <tr onclick="openDetailModal(${b.row})" class="cursor-pointer transition ${cancelled ? 'bg-slate-50/80 opacity-75 hover:opacity-100' : b.unread ? 'bg-rose-50/40 hover:bg-rose-50/80' : 'hover:bg-slate-50'}">
                         <td class="py-3.5 px-4 font-medium text-brand-900 whitespace-nowrap">${escapeHtml(b.roomType)}</td>
-                        <td class="py-3.5 px-4 text-slate-700 whitespace-nowrap text-xs">${escapeHtml(b.checkIn)} → ${escapeHtml(b.checkOut)}</td>
+                        <td class="py-3.5 px-4 text-slate-700 whitespace-nowrap text-xs">${formatThaiDate(b.checkIn)} → ${formatThaiDate(b.checkOut)}</td>
                         <td class="py-3.5 px-4 text-center text-slate-600 whitespace-nowrap text-xs">${escapeHtml(nights)}</td>
                         <td class="py-3.5 px-4 font-medium text-slate-900 whitespace-nowrap">${escapeHtml(b.guestName || '-')}${repeatTag}</td>
                         <td class="py-3.5 px-4 text-slate-700 whitespace-nowrap">${escapeHtml(b.guestPhone || '-')}</td>
-                        <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(b.lineId || '-')}</td>
+                        <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap max-w-[200px] truncate" title="${escapeHtml(email)}">${escapeHtml(email)}</td>
                         <td class="py-3.5 px-4 text-center whitespace-nowrap">${statusBadge}</td>
                         <td class="py-3.5 px-4 text-right whitespace-nowrap">${markBtn}</td>
                     </tr>
                 `;
             }).join('');
+        }
+
+        function toggleCancelConfirm(show) {
+            document.getElementById('cancelConfirmBox').classList.toggle('hidden', !show);
         }
 
         function openDetailModal(rowNum) {
@@ -718,20 +860,27 @@
             activeModalRow = b.row;
 
             const count = getGuestBookingCount(b);
+            const cancelled = isCancelledBooking(b);
             currentModalPhone = String(b.guestPhone || '').trim();
+            currentModalEmail = getBookingEmail(b);
 
             document.getElementById('modalRoomBadge').textContent = b.roomType || '-';
-            document.getElementById('modalRepeatBadge').textContent = count > 1 ? `ลูกค้าเก่า (จอง ${count} ครั้ง)` : 'ลูกค้าใหม่ (1 ครั้ง)';
-            document.getElementById('modalUnreadBadge').classList.toggle('hidden', !b.unread);
+            document.getElementById('modalRepeatBadge').textContent = count > 1 ? `ลูกค้าจองแล้ว ${count} ครั้ง` : 'ลูกค้าใหม่ (1 ครั้ง)';
+            document.getElementById('modalUnreadBadge').classList.toggle('hidden', !b.unread || cancelled);
+            document.getElementById('modalCancelledBadge').classList.toggle('hidden', !cancelled);
             document.getElementById('modalGuestName').textContent = b.guestName || '-';
-            document.getElementById('modalBookedAt').textContent = b.bookedAt ? `บันทึกเมื่อ: ${b.bookedAt}` : '';
+            document.getElementById('modalBookedAt').textContent = b.bookedAt ? `ส่งคำขอเมื่อ: ${formatThaiDateTime(b.bookedAt)}` : '';
             document.getElementById('modalCheckIn').textContent = formatThaiDate(b.checkIn);
             document.getElementById('modalCheckOut').textContent = formatThaiDate(b.checkOut);
             document.getElementById('modalNights').textContent = calcNights(b.checkIn, b.checkOut);
             document.getElementById('modalPhone').textContent = currentModalPhone || '-';
-            document.getElementById('modalLineId').textContent = b.lineId || '-';
+            document.getElementById('modalEmail').textContent = currentModalEmail || '-';
             document.getElementById('modalNote').textContent = cleanNote(b.note);
             document.getElementById('modalCopyToast').textContent = '';
+
+            toggleCancelConfirm(false);
+            const cancelBtn = document.getElementById('modalCancelTriggerBtn');
+            cancelBtn.classList.toggle('hidden', cancelled);
 
             const callBtn = document.getElementById('modalCallBtn');
             const cleanTel = currentModalPhone.replace(/[^\d+]/g, '');
@@ -739,7 +888,7 @@
             callBtn.classList.toggle('pointer-events-none opacity-50', !cleanTel);
 
             const markBtn = document.getElementById('modalMarkReadBtn');
-            markBtn.classList.toggle('hidden', !b.unread);
+            markBtn.classList.toggle('hidden', !b.unread || cancelled);
             markBtn.onclick = async () => {
                 await markBookingRead(b.row);
                 closeDetailModal();
@@ -750,6 +899,7 @@
 
         function closeDetailModal() {
             document.getElementById('detailModal').classList.add('hidden');
+            toggleCancelConfirm(false);
             activeModalRow = null;
         }
 
@@ -764,6 +914,51 @@
             }
         }
 
+        async function copyModalEmail() {
+            const toast = document.getElementById('modalCopyToast');
+            if (!currentModalEmail) return;
+            try {
+                await navigator.clipboard.writeText(currentModalEmail);
+                toast.textContent = 'คัดลอกอีเมลแล้ว';
+            } catch {
+                toast.textContent = 'ไม่สามารถคัดลอกอัตโนมัติได้';
+            }
+        }
+
+        async function confirmCancelBooking() {
+            if (!activeModalRow) return;
+            const rowNum = Number(activeModalRow);
+            const btn = document.getElementById('confirmCancelBtn');
+            const toast = document.getElementById('modalCopyToast');
+            btn.disabled = true;
+            btn.textContent = 'กำลังยกเลิก...';
+
+            const target = allBookings.find(item => item.row === rowNum);
+            if (target) {
+                target.status = 'CANCELLED';
+                target.unread = false;
+                target.note = `[CANCELLED] ยกเลิกการจอง ${cleanNote(target.note) === '-' ? '' : '• ' + cleanNote(target.note)}`.trim();
+            }
+
+            updateStats();
+            renderMailAlerts();
+            renderBookings();
+            renderCalendar();
+            renderSelectedDateDetails();
+
+            try {
+                await postToScript({ action: 'cancelBooking', row: rowNum });
+                toast.textContent = 'ยกเลิกการจองเรียบร้อยแล้ว';
+                await loadBookings(false);
+                closeDetailModal();
+            } catch {
+                toast.textContent = 'เกิดข้อผิดพลาดระหว่างยกเลิกการจอง';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-ban mr-1"></i>ยืนยันยกเลิกการจอง';
+            }
+        }
+
         async function markBookingRead(rowNum) {
             const target = allBookings.find(item => item.row === Number(rowNum));
             if (target) {
@@ -771,6 +966,7 @@
                 target.note = cleanNote(target.note);
             }
             updateStats();
+            renderMailAlerts();
             renderBookings();
 
             await postToScript({ action: 'markRead', row: Number(rowNum) });
@@ -779,7 +975,8 @@
 
         function updateStats() {
             const total = allBookings.length;
-            const unread = allBookings.filter(b => b.unread).length;
+            const cancelled = allBookings.filter(b => isCancelledBooking(b)).length;
+            const unread = allBookings.filter(b => b.unread && !isCancelledBooking(b)).length;
             let imgTotal = 0;
             Object.values(allImages).forEach(arr => {
                 if (Array.isArray(arr)) imgTotal += arr.length;
@@ -787,6 +984,7 @@
 
             document.getElementById('statTotal').textContent = total;
             document.getElementById('statUnread').textContent = unread;
+            document.getElementById('statCancelled').textContent = cancelled;
             document.getElementById('statImages').textContent = imgTotal;
             document.getElementById('navUnreadBadge').textContent = unread;
         }
@@ -794,7 +992,7 @@
         function getBookingsOnDate(isoStr) {
             return allBookings.filter(b => {
                 if (!b.checkIn || !b.checkOut) return false;
-                if (String(b.note || '').indexOf('ยกเลิก') !== -1) return false;
+                if (isCancelledBooking(b)) return false;
                 return isoStr >= b.checkIn && isoStr < b.checkOut;
             });
         }
@@ -891,7 +1089,7 @@
                             <span class="px-2 py-0.5 rounded-full bg-brand-700 text-white text-[10px] font-medium">ไม่ว่าง</span>
                         </div>
                         <p class="text-slate-700 font-medium">${escapeHtml(b.guestName || '-')} • ${escapeHtml(b.guestPhone || '-')}</p>
-                        <p class="text-[11px] text-slate-500">${escapeHtml(b.checkIn)} → ${escapeHtml(b.checkOut)}</p>
+                        <p class="text-[11px] text-slate-500">${formatThaiDate(b.checkIn)} → ${formatThaiDate(b.checkOut)}</p>
                     </div>
                 `).join('');
             }).join('');
@@ -903,7 +1101,7 @@
                 const data = await res.json();
                 if (data.status === 'success' && Array.isArray(data.bookings)) {
                     allBookings = data.bookings;
-                    const unreadCount = allBookings.filter(b => b.unread).length;
+                    const unreadCount = allBookings.filter(b => b.unread && !isCancelledBooking(b)).length;
 
                     if (notifyOnNew && unreadCount > lastUnreadCount) {
                         playBeep();
@@ -915,6 +1113,7 @@
 
                     renderFilterBar();
                     updateStats();
+                    renderMailAlerts();
                     renderBookings();
                     if (!document.getElementById('tab-calendar').classList.contains('hidden')) {
                         renderCalendar();
