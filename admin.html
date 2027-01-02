@@ -226,6 +226,7 @@
                                     <th class="py-3.5 px-4 whitespace-nowrap">ห้องพัก</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap">ช่วงเข้าพัก</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap text-center">คืน</th>
+                                    <th class="py-3.5 px-4 whitespace-nowrap text-center">ผู้เข้าพัก</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap">ชื่อผู้จอง (ประวัติ)</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap">เบอร์โทร</th>
                                     <th class="py-3.5 px-4 whitespace-nowrap">อีเมล</th>
@@ -235,7 +236,7 @@
                             </thead>
                             <tbody id="bookingTableBody" class="divide-y divide-slate-100">
                                 <tr>
-                                    <td colspan="8" class="py-10 text-center text-xs text-slate-400">กำลังโหลดข้อมูล...</td>
+                                    <td colspan="9" class="py-10 text-center text-xs text-slate-400">กำลังโหลดข้อมูล...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -353,9 +354,13 @@
                     <p class="text-slate-400">วันเช็คเอาท์</p>
                     <p id="modalCheckOut" class="font-semibold text-slate-900 text-sm mt-0.5"></p>
                 </div>
-                <div class="col-span-2 pt-2 border-t border-slate-200/70 flex items-center justify-between">
-                    <span class="text-slate-500">จำนวนคืนที่เข้าพัก</span>
-                    <span id="modalNights" class="font-semibold text-brand-700"></span>
+                <div class="pt-2 border-t border-slate-200/70">
+                    <p class="text-slate-500">จำนวนคืนที่เข้าพัก</p>
+                    <p id="modalNights" class="font-semibold text-brand-700 text-sm mt-0.5"></p>
+                </div>
+                <div class="pt-2 border-t border-slate-200/70">
+                    <p class="text-slate-500">จำนวนผู้เข้าพัก</p>
+                    <p id="modalGuests" class="font-semibold text-brand-700 text-sm mt-0.5"></p>
                 </div>
             </div>
 
@@ -429,6 +434,8 @@
 
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5YuzKIB_3SFq98_pVFjiC9A_XWJ9R52yhtm4-U-l9B6yaqP7cDfVOXDBmdUQnS4Sv/exec";
+        const SYNC_KEY = "huean95_booking_updated";
+        const SYNC_CHANNEL = "huean95_sync";
         const ROOMS = [
             "ห้อง 1 • เฮือน 9.5",
             "ห้อง 2 • เฮือน 9.5",
@@ -452,6 +459,18 @@
         let calYear = todayObj.getFullYear();
         let calMonth = todayObj.getMonth();
         let selectedDateStr = formatDateISO(todayObj);
+
+        function notifyIndexBookingUpdated() {
+            const stamp = String(Date.now());
+            try { localStorage.setItem(SYNC_KEY, stamp); } catch {}
+            try {
+                if ('BroadcastChannel' in window) {
+                    const ch = new BroadcastChannel(SYNC_CHANNEL);
+                    ch.postMessage({ type: 'BOOKING_UPDATED', at: stamp });
+                    ch.close();
+                }
+            } catch {}
+        }
 
         function formatDateISO(d) {
             const y = d.getFullYear();
@@ -482,15 +501,18 @@
                 let year = Number(m[3]);
                 if (year < 2400) year += 543;
                 const timePart = m[4] ? ` เวลา ${m[4]} น.` : '';
-                if (month >= 1 && month <= 12) {
-                    return `${day} ${THAI_MONTHS[month - 1]} ${year}${timePart}`;
-                }
+                if (month >= 1 && month <= 12) return `${day} ${THAI_MONTHS[month - 1]} ${year}${timePart}`;
             }
             return s;
         }
 
         function getBookingEmail(b) {
             return String(b.guestEmail || b.email || b.mail || b.lineId || '').trim();
+        }
+
+        function getGuestCount(b) {
+            const val = Number(b.guestCount || b.guests || b.people || 0);
+            return val > 0 ? val : 1;
         }
 
         function isCancelledBooking(b) {
@@ -540,7 +562,6 @@
                     document.getElementById('pmValue').textContent = `${pm} µg/m³`;
                     const badge = document.getElementById('pmBadge');
                     const wrap = document.getElementById('pmIconWrap');
-
                     if (pm <= 25) {
                         badge.textContent = 'ดีมาก';
                         badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium';
@@ -576,11 +597,7 @@
                     body: JSON.stringify(payload)
                 });
                 const text = await res.text();
-                try {
-                    return JSON.parse(text);
-                } catch {
-                    return { status: res.ok ? 'success' : 'error', raw: text };
-                }
+                try { return JSON.parse(text); } catch { return { status: res.ok ? 'success' : 'error', raw: text }; }
             } catch (err) {
                 await fetch(SCRIPT_URL, {
                     method: 'POST',
@@ -775,7 +792,7 @@
                         </div>
                         <div>
                             <p class="text-sm font-semibold text-slate-900 group-hover:text-brand-700 transition truncate">${escapeHtml(b.guestName || '-')}</p>
-                            <p class="text-xs text-slate-500 truncate">${escapeHtml(email)}</p>
+                            <p class="text-xs text-slate-500 truncate">${escapeHtml(email)} • ${getGuestCount(b)} ท่าน</p>
                         </div>
                         <div class="flex items-center justify-between text-[11px] text-slate-600 pt-1 border-t border-slate-100">
                             <span>${formatThaiDate(b.checkIn)} - ${formatThaiDate(b.checkOut)}</span>
@@ -799,7 +816,7 @@
                 if (statusFilter === 'READ' && (b.unread || cancelled)) return false;
                 if (search) {
                     const email = getBookingEmail(b);
-                    const hay = `${b.roomType} ${b.guestName} ${b.guestPhone} ${email} ${b.checkIn} ${b.checkOut} ${b.note}`.toLowerCase();
+                    const hay = `${b.roomType} ${b.guestName} ${b.guestPhone} ${email} ${getGuestCount(b)} คน ${b.checkIn} ${b.checkOut} ${b.note}`.toLowerCase();
                     if (!hay.includes(search)) return false;
                 }
                 return true;
@@ -810,13 +827,14 @@
             document.getElementById('filteredCount').textContent = `${filtered.length} รายการ`;
 
             if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-xs text-slate-400">ไม่พบรายการจองตามเงื่อนไข</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-xs text-slate-400">ไม่พบรายการจองตามเงื่อนไข</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filtered.map(b => {
                 const count = getGuestBookingCount(b);
                 const nights = calcNights(b.checkIn, b.checkOut);
+                const guests = `${getGuestCount(b)} ท่าน`;
                 const cancelled = isCancelledBooking(b);
                 const email = getBookingEmail(b) || '-';
 
@@ -845,6 +863,7 @@
                         <td class="py-3.5 px-4 font-medium text-brand-900 whitespace-nowrap">${escapeHtml(b.roomType)}</td>
                         <td class="py-3.5 px-4 text-slate-700 whitespace-nowrap text-xs">${formatThaiDate(b.checkIn)} → ${formatThaiDate(b.checkOut)}</td>
                         <td class="py-3.5 px-4 text-center text-slate-600 whitespace-nowrap text-xs">${escapeHtml(nights)}</td>
+                        <td class="py-3.5 px-4 text-center text-brand-700 font-medium whitespace-nowrap text-xs">${escapeHtml(guests)}</td>
                         <td class="py-3.5 px-4 font-medium text-slate-900 whitespace-nowrap">${escapeHtml(b.guestName || '-')}${repeatTag}</td>
                         <td class="py-3.5 px-4 text-slate-700 whitespace-nowrap">${escapeHtml(b.guestPhone || '-')}</td>
                         <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap max-w-[200px] truncate" title="${escapeHtml(email)}">${escapeHtml(email)}</td>
@@ -878,6 +897,7 @@
             document.getElementById('modalCheckIn').textContent = formatThaiDate(b.checkIn);
             document.getElementById('modalCheckOut').textContent = formatThaiDate(b.checkOut);
             document.getElementById('modalNights').textContent = calcNights(b.checkIn, b.checkOut);
+            document.getElementById('modalGuests').textContent = `${getGuestCount(b)} ท่าน`;
             document.getElementById('modalPhone').textContent = currentModalPhone || '-';
             document.getElementById('modalEmail').textContent = currentModalEmail || '-';
             document.getElementById('modalNote').textContent = cleanNote(b.note);
@@ -954,6 +974,7 @@
 
             try {
                 await postToScript({ action: 'cancelBooking', row: rowNum });
+                notifyIndexBookingUpdated();
                 toast.textContent = 'ยกเลิกการจองเรียบร้อยแล้ว';
                 await loadBookings(false);
                 closeDetailModal();
@@ -1011,9 +1032,7 @@
             const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
             const cells = [];
 
-            for (let i = 0; i < firstDay; i++) {
-                cells.push(`<div class="h-16 rounded-xl bg-slate-50/50"></div>`);
-            }
+            for (let i = 0; i < firstDay; i++) cells.push(`<div class="h-16 rounded-xl bg-slate-50/50"></div>`);
 
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateObj = new Date(calYear, calMonth, day);
@@ -1051,14 +1070,12 @@
             renderCalendar();
             renderSelectedDateDetails();
         }
-
         function changeMonth(delta) {
             const d = new Date(calYear, calMonth + delta, 1);
             calYear = d.getFullYear();
             calMonth = d.getMonth();
             renderCalendar();
         }
-
         function goToday() {
             calYear = todayObj.getFullYear();
             calMonth = todayObj.getMonth();
@@ -1094,7 +1111,7 @@
                             <span class="font-semibold text-brand-900">${escapeHtml(room)}</span>
                             <span class="px-2 py-0.5 rounded-full bg-brand-700 text-white text-[10px] font-medium">ไม่ว่าง</span>
                         </div>
-                        <p class="text-slate-700 font-medium">${escapeHtml(b.guestName || '-')} • ${escapeHtml(b.guestPhone || '-')}</p>
+                        <p class="text-slate-700 font-medium">${escapeHtml(b.guestName || '-')} • ${getGuestCount(b)} ท่าน • ${escapeHtml(b.guestPhone || '-')}</p>
                         <p class="text-[11px] text-slate-500">${formatThaiDate(b.checkIn)} → ${formatThaiDate(b.checkOut)}</p>
                     </div>
                 `).join('');
@@ -1103,7 +1120,7 @@
 
         async function loadBookings(notifyOnNew = true) {
             try {
-                const res = await fetch(`${SCRIPT_URL}?action=getBookings&t=${Date.now()}`);
+                const res = await fetch(`${SCRIPT_URL}?action=getBookings&t=${Date.now()}`, { cache: 'no-store' });
                 const data = await res.json();
                 if (data.status === 'success' && Array.isArray(data.bookings)) {
                     allBookings = data.bookings;
@@ -1128,13 +1145,13 @@
                 }
             } catch {
                 document.getElementById('bookingTableBody').innerHTML =
-                    `<tr><td colspan="8" class="py-10 text-center text-xs text-rose-600">โหลดข้อมูลการจองไม่สำเร็จ</td></tr>`;
+                    `<tr><td colspan="9" class="py-10 text-center text-xs text-rose-600">โหลดข้อมูลการจองไม่สำเร็จ</td></tr>`;
             }
         }
 
         async function loadImages() {
             try {
-                const res = await fetch(`${SCRIPT_URL}?action=getImages&t=${Date.now()}`);
+                const res = await fetch(`${SCRIPT_URL}?action=getImages&t=${Date.now()}`, { cache: 'no-store' });
                 const data = await res.json();
                 if (data.status === 'success' && data.images) {
                     allImages = data.images;
@@ -1278,9 +1295,7 @@
 
         checkSession();
         setInterval(() => {
-            if (sessionStorage.getItem('huean95_admin')) {
-                loadBookings(true);
-            }
+            if (sessionStorage.getItem('huean95_admin')) loadBookings(true);
         }, 30000);
     </script>
 </body>
