@@ -174,7 +174,7 @@
                     </div>
                 </div>
 
-                <!-- Inbox / Mail Alert Cards (สวยๆ คลิกดูรายละเอียดได้) -->
+                <!-- Inbox / Mail Alert Cards -->
                 <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
@@ -475,7 +475,6 @@
         function formatThaiDateTime(raw) {
             if (!raw) return '-';
             const s = String(raw).trim();
-            // รองรับรูปแบบ DD/MM/YYYY, HH:mm:ss หรือ DD/MM/YYYY HH:mm:ss
             const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[,\s]+(\d{1,2}:\d{2}(?::\d{2})?))?/);
             if (m) {
                 const day = Number(m[1]);
@@ -831,9 +830,15 @@
                     ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">จอง ${count} ครั้ง</span>`
                     : '';
 
-                const markBtn = (!cancelled && b.unread)
-                    ? `<button type="button" onclick="event.stopPropagation(); markBookingRead(${b.row})" class="px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-900 text-white text-xs font-medium transition">รับทราบ</button>`
-                    : `<button type="button" onclick="event.stopPropagation(); openDetailModal(${b.row})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">ดู</button>`;
+                const actionBtns = cancelled
+                    ? `<button type="button" onclick="event.stopPropagation(); openDetailModal(${b.row})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">ดู</button>`
+                    : `
+                        <div class="inline-flex items-center gap-1.5">
+                            ${b.unread ? `<button type="button" onclick="event.stopPropagation(); markBookingRead(${b.row})" class="px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-900 text-white text-xs font-medium transition">รับทราบ</button>` : ''}
+                            <button type="button" onclick="event.stopPropagation(); openDetailModal(${b.row})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">ดู</button>
+                            <button type="button" onclick="event.stopPropagation(); openDetailModal(${b.row}, true)" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-medium transition">ยกเลิก</button>
+                        </div>
+                    `;
 
                 return `
                     <tr onclick="openDetailModal(${b.row})" class="cursor-pointer transition ${cancelled ? 'bg-slate-50/80 opacity-75 hover:opacity-100' : b.unread ? 'bg-rose-50/40 hover:bg-rose-50/80' : 'hover:bg-slate-50'}">
@@ -844,7 +849,7 @@
                         <td class="py-3.5 px-4 text-slate-700 whitespace-nowrap">${escapeHtml(b.guestPhone || '-')}</td>
                         <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap max-w-[200px] truncate" title="${escapeHtml(email)}">${escapeHtml(email)}</td>
                         <td class="py-3.5 px-4 text-center whitespace-nowrap">${statusBadge}</td>
-                        <td class="py-3.5 px-4 text-right whitespace-nowrap">${markBtn}</td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">${actionBtns}</td>
                     </tr>
                 `;
             }).join('');
@@ -854,7 +859,7 @@
             document.getElementById('cancelConfirmBox').classList.toggle('hidden', !show);
         }
 
-        function openDetailModal(rowNum) {
+        function openDetailModal(rowNum, openCancelConfirm = false) {
             const b = allBookings.find(item => item.row === Number(rowNum));
             if (!b) return;
             activeModalRow = b.row;
@@ -878,14 +883,15 @@
             document.getElementById('modalNote').textContent = cleanNote(b.note);
             document.getElementById('modalCopyToast').textContent = '';
 
-            toggleCancelConfirm(false);
+            toggleCancelConfirm(!cancelled && Boolean(openCancelConfirm));
             const cancelBtn = document.getElementById('modalCancelTriggerBtn');
             cancelBtn.classList.toggle('hidden', cancelled);
 
             const callBtn = document.getElementById('modalCallBtn');
             const cleanTel = currentModalPhone.replace(/[^\d+]/g, '');
             callBtn.href = cleanTel ? `tel:${cleanTel}` : '#';
-            callBtn.classList.toggle('pointer-events-none opacity-50', !cleanTel);
+            callBtn.classList.toggle('pointer-events-none', !cleanTel);
+            callBtn.classList.toggle('opacity-50', !cleanTel);
 
             const markBtn = document.getElementById('modalMarkReadBtn');
             markBtn.classList.toggle('hidden', !b.unread || cancelled);
