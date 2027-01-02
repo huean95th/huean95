@@ -124,29 +124,31 @@
     <section id="availability" class="bg-slate-50 border-b border-slate-200">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 py-8 space-y-6">
             <form id="quickBarForm" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end">
-                <div>
+                <div class="min-w-0">
                     <label class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1">ห้องพัก</label>
-                    <select id="quickRoom" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">
-                        <option value="ห้อง 1 • เฮือน 9.5">ห้อง 1 • เฮือน 9.5</option>
-                        <option value="ห้อง 2 • เฮือน 9.5">ห้อง 2 • เฮือน 9.5</option>
-                        <option value="ห้อง 3 • เฮือน 9.5">ห้อง 3 • เฮือน 9.5</option>
-                        <option value="ห้อง 4 • เฮือน 9.5">ห้อง 4 • เฮือน 9.5</option>
-                        <option value="ห้อง 5 • เฮือน 9.5">ห้อง 5 • เฮือน 9.5</option>
-                    </select>
+                    <div class="relative">
+                        <select id="quickRoom" class="w-full h-12 box-border appearance-none bg-white border border-slate-200 rounded-lg pl-3.5 pr-9 text-sm text-slate-900 focus:outline-none focus:border-brand-600">
+                            <option value="ห้อง 1 • เฮือน 9.5">ห้อง 1 • เฮือน 9.5</option>
+                            <option value="ห้อง 2 • เฮือน 9.5">ห้อง 2 • เฮือน 9.5</option>
+                            <option value="ห้อง 3 • เฮือน 9.5">ห้อง 3 • เฮือน 9.5</option>
+                            <option value="ห้อง 4 • เฮือน 9.5">ห้อง 4 • เฮือน 9.5</option>
+                            <option value="ห้อง 5 • เฮือน 9.5">ห้อง 5 • เฮือน 9.5</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+                    </div>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <label class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1">เช็คอิน (เลือกจากปฏิทิน)</label>
-                    <input type="date" id="quickCheckIn" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                    <input type="date" id="quickCheckIn" class="w-full h-12 box-border bg-white border border-slate-200 rounded-lg px-3.5 text-sm text-slate-900 focus:outline-none focus:border-brand-600">
                 </div>
-                <div>
+                <div class="min-w-0">
                     <label class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1">เช็คเอาท์</label>
-                    <input type="date" id="quickCheckOut" class="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                    <input type="date" id="quickCheckOut" class="w-full h-12 box-border bg-white border border-slate-200 rounded-lg px-3.5 text-sm text-slate-900 focus:outline-none focus:border-brand-600">
                 </div>
-                <button type="button" id="goBookingBtn" class="w-full py-2.5 px-5 rounded-lg bg-brand-700 hover:bg-brand-900 text-white text-sm font-medium transition">
+                <button type="button" id="goBookingBtn" class="w-full h-12 box-border px-5 rounded-lg bg-brand-700 hover:bg-brand-900 text-white text-sm font-medium transition flex items-center justify-center">
                     ใช้วันนี้ไปจองด้านล่าง
                 </button>
             </form>
-
             <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2">
