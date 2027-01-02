@@ -331,7 +331,7 @@
         </div>
 
         <form id="bookingForm" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 space-y-5 shadow-sm">
-            <div class="grid sm:grid-cols-3 gap-4">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1.5">ห้องพัก</label>
                     <select id="roomType" required class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
@@ -349,6 +349,17 @@
                 <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1.5">เช็คเอาท์</label>
                     <input type="date" id="checkOut" required class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1.5">จำนวนผู้เข้าพัก</label>
+                    <select id="guestCount" required class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50/60 focus:outline-none focus:border-brand-600">
+                        <option value="1">1 ท่าน</option>
+                        <option value="2" selected>2 ท่าน</option>
+                        <option value="3">3 ท่าน</option>
+                        <option value="4">4 ท่าน</option>
+                        <option value="5">5 ท่าน</option>
+                        <option value="6">6 ท่าน</option>
+                    </select>
                 </div>
             </div>
 
@@ -453,7 +464,7 @@
         </div>
     </div>
 
-    <!-- Lightbox Modal พื้นขาวสว่าง สำหรับดูรูปห้องพัก 5 รูป -->
+    <!-- Lightbox Modal -->
     <div id="galleryModal" class="hidden fixed inset-0 z-50 bg-white/95 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeRoomGallery()">
         <button type="button" onclick="closeRoomGallery()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-lg flex items-center justify-center transition">
             <i class="fa-solid fa-xmark"></i>
@@ -470,7 +481,7 @@
         </button>
     </div>
 
-    <!-- Map Popup Modal (Slide Left -> Right, Centered) -->
+    <!-- Map Popup Modal -->
     <div id="mapModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeMapModal()">
         <div id="mapModalCard" class="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl">
             <div class="px-6 py-4 bg-brand-900 text-white flex items-center justify-between gap-4">
@@ -521,6 +532,8 @@
 
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5YuzKIB_3SFq98_pVFjiC9A_XWJ9R52yhtm4-U-l9B6yaqP7cDfVOXDBmdUQnS4Sv/exec";
+        const SYNC_KEY = "huean95_booking_updated";
+        const SYNC_CHANNEL = "huean95_sync";
 
         const ROOM_SPECS = {
             'ห้อง 1 • เฮือน 9.5': '2 ท่าน • เตียง 6 ฟุต • ~28 ตร.ม.',
@@ -530,12 +543,20 @@
             'ห้อง 5 • เฮือน 9.5': '4 ท่าน • เตียง 6 ฟุต • ~45 ตร.ม.'
         };
 
-        function openQrModal() {
-            document.getElementById('qrModal').classList.remove('hidden');
+        function broadcastBookingUpdate() {
+            const stamp = String(Date.now());
+            try { localStorage.setItem(SYNC_KEY, stamp); } catch {}
+            try {
+                if ('BroadcastChannel' in window) {
+                    const ch = new BroadcastChannel(SYNC_CHANNEL);
+                    ch.postMessage({ type: 'BOOKING_UPDATED', at: stamp });
+                    ch.close();
+                }
+            } catch {}
         }
-        function closeQrModal() {
-            document.getElementById('qrModal').classList.add('hidden');
-        }
+
+        function openQrModal() { document.getElementById('qrModal').classList.remove('hidden'); }
+        function closeQrModal() { document.getElementById('qrModal').classList.add('hidden'); }
         function openMapModal() {
             const modal = document.getElementById('mapModal');
             const card = document.getElementById('mapModalCard');
@@ -544,13 +565,9 @@
             void card.offsetWidth;
             card.classList.add('map-modal-enter');
         }
-        function closeMapModal() {
-            document.getElementById('mapModal').classList.add('hidden');
-        }
+        function closeMapModal() { document.getElementById('mapModal').classList.add('hidden'); }
         function copyPhone() {
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText('0926959878');
-            }
+            if (navigator.clipboard) navigator.clipboard.writeText('0926959878');
             const el = document.getElementById('copyStatus');
             el.textContent = 'คัดลอก 0926959878 แล้ว';
             setTimeout(() => { el.textContent = ''; }, 2500);
@@ -569,14 +586,12 @@
             const valEl = document.getElementById('pm25Value');
             const statusEl = document.getElementById('pm25Status');
             const dotEl = document.getElementById('pm25Dot');
-
             try {
                 const res = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=17.8936&longitude=101.6594&current=pm2_5&timezone=Asia%2FBangkok');
                 if (!res.ok) throw new Error();
                 const data = await res.json();
                 const pm25 = Number(data?.current?.pm2_5);
                 if (Number.isNaN(pm25)) throw new Error();
-
                 valEl.textContent = `${pm25.toFixed(1)} µg/m³`;
                 if (pm25 <= 25) {
                     statusEl.textContent = 'อากาศดี';
@@ -595,26 +610,23 @@
         }
         loadChiangKhanPM25();
 
-        // Calendar State
         let calYear = new Date().getFullYear();
         let calMonth = new Date().getMonth();
         let bookedRangesByRoom = {};
         let bookedRanges = [];
         let pickedStart = '';
         let pickedEnd = '';
+        let isFetchingCalendar = false;
 
         function toISO(y, m, d) {
             return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         }
-
         function formatLocalISO(dateObj) {
             return toISO(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
         }
-
         function isNightBooked(nightISO, ranges = bookedRanges) {
             return ranges.some(r => nightISO >= r.checkIn && nightISO < r.checkOut);
         }
-
         function rangeHasBookedNight(startISO, endISO, ranges = bookedRanges) {
             const [sy, sm, sd] = startISO.split('-').map(Number);
             const [ey, em, ed] = endISO.split('-').map(Number);
@@ -627,20 +639,26 @@
             return false;
         }
 
-        async function fetchBookedDates(roomName) {
+        async function fetchBookedDates(roomName, silent = false) {
+            if (!roomName || isFetchingCalendar) return;
+            isFetchingCalendar = true;
             const loadingEl = document.getElementById('calLoading');
-            loadingEl.textContent = 'กำลังโหลดตารางห้อง...';
+            if (!silent) loadingEl.textContent = 'กำลังโหลดตารางห้อง...';
             try {
                 const url = `${SCRIPT_URL}?room=${encodeURIComponent(roomName)}&t=${Date.now()}`;
-                const res = await fetch(url);
+                const res = await fetch(url, { cache: 'no-store' });
                 const data = await res.json();
                 const ranges = (data && data.status === 'success' && Array.isArray(data.booked)) ? data.booked : [];
                 bookedRangesByRoom[roomName] = ranges;
-                bookedRanges = ranges;
+                if (document.getElementById('quickRoom').value === roomName) {
+                    bookedRanges = ranges;
+                }
                 loadingEl.textContent = '';
             } catch {
                 bookedRanges = bookedRangesByRoom[roomName] || [];
-                loadingEl.textContent = 'โหลดตารางไม่ได้ (ตรวจ doGet & Deploy)';
+                if (!silent) loadingEl.textContent = 'โหลดตารางไม่ได้ (ตรวจ doGet & Deploy)';
+            } finally {
+                isFetchingCalendar = false;
             }
             renderCalendar();
         }
@@ -738,29 +756,17 @@
                 return btn;
             }
 
-            for (let i = firstDay - 1; i >= 0; i--) {
-                const d = daysInPrevMonth - i;
-                grid.appendChild(createDayCell(calYear, calMonth - 1, d, true));
-            }
-            for (let d = 1; d <= daysInMonth; d++) {
-                grid.appendChild(createDayCell(calYear, calMonth, d, false));
-            }
-            const totalCells = firstDay + daysInMonth;
-            const remaining = (7 - (totalCells % 7)) % 7;
-            for (let d = 1; d <= remaining; d++) {
-                grid.appendChild(createDayCell(calYear, calMonth + 1, d, true));
-            }
+            for (let i = firstDay - 1; i >= 0; i--) grid.appendChild(createDayCell(calYear, calMonth - 1, daysInPrevMonth - i, true));
+            for (let d = 1; d <= daysInMonth; d++) grid.appendChild(createDayCell(calYear, calMonth, d, false));
+            const remaining = (7 - ((firstDay + daysInMonth) % 7)) % 7;
+            for (let d = 1; d <= remaining; d++) grid.appendChild(createDayCell(calYear, calMonth + 1, d, true));
         }
 
         function syncToBookingForm() {
             const room = document.getElementById('quickRoom').value;
             document.getElementById('roomType').value = room;
-            if (document.getElementById('quickCheckIn').value) {
-                document.getElementById('checkIn').value = document.getElementById('quickCheckIn').value;
-            }
-            if (document.getElementById('quickCheckOut').value) {
-                document.getElementById('checkOut').value = document.getElementById('quickCheckOut').value;
-            }
+            if (document.getElementById('quickCheckIn').value) document.getElementById('checkIn').value = document.getElementById('quickCheckIn').value;
+            if (document.getElementById('quickCheckOut').value) document.getElementById('checkOut').value = document.getElementById('quickCheckOut').value;
         }
 
         document.getElementById('quickRoom').addEventListener('change', function() {
@@ -769,35 +775,29 @@
             document.getElementById('roomType').value = this.value;
             fetchBookedDates(this.value);
         });
-
         document.getElementById('quickCheckIn').addEventListener('change', function() {
             pickedStart = this.value;
             pickedEnd = document.getElementById('quickCheckOut').value;
             renderCalendar();
         });
-
         document.getElementById('quickCheckOut').addEventListener('change', function() {
             pickedEnd = this.value;
             renderCalendar();
         });
-
         document.getElementById('prevMonthBtn').addEventListener('click', () => {
             calMonth--;
             if (calMonth < 0) { calMonth = 11; calYear--; }
             renderCalendar();
         });
-
         document.getElementById('nextMonthBtn').addEventListener('click', () => {
             calMonth++;
             if (calMonth > 11) { calMonth = 0; calYear++; }
             renderCalendar();
         });
-
         document.getElementById('goBookingBtn').addEventListener('click', () => {
             syncToBookingForm();
             document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
         });
-
         document.getElementById('roomType').addEventListener('change', function() {
             document.getElementById('quickRoom').value = this.value;
             pickedStart = '';
@@ -813,6 +813,7 @@
             const roomType = document.getElementById('roomType').value;
             const checkIn = document.getElementById('checkIn').value;
             const checkOut = document.getElementById('checkOut').value;
+            const guestCount = Number(document.getElementById('guestCount').value || 1);
             const guestEmail = document.getElementById('guestEmail').value.trim();
 
             if (checkOut <= checkIn) {
@@ -842,6 +843,7 @@
                 roomType,
                 checkIn,
                 checkOut,
+                guestCount,
                 guestName: document.getElementById('guestName').value.trim(),
                 guestPhone: document.getElementById('guestPhone').value.trim(),
                 guestEmail,
@@ -871,11 +873,13 @@
                 }
 
                 statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 block";
-                statusMsg.textContent = "ได้รับข้อมูลการจองแล้วครับ ทางที่พักจะติดต่อยืนยันห้องว่างโดยเร็ว";
+                statusMsg.textContent = `ได้รับข้อมูลการจอง (${guestCount} ท่าน) แล้วครับ ทางที่พักจะติดต่อยืนยันห้องว่างโดยเร็ว`;
                 this.reset();
+                document.getElementById('guestCount').value = '2';
                 pickedStart = '';
                 pickedEnd = '';
-                setTimeout(() => fetchBookedDates(roomType), 1200);
+                broadcastBookingUpdate();
+                setTimeout(() => fetchBookedDates(roomType, true), 1200);
             } catch {
                 statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 block";
                 statusMsg.textContent = "ส่งไม่สำเร็จ กรุณาลองใหม่หรือโทร 092 695 9878";
@@ -892,7 +896,7 @@
 
         async function loadRoomImagesForHome() {
             try {
-                const res = await fetch(`${SCRIPT_URL}?action=getImages&t=${Date.now()}`);
+                const res = await fetch(`${SCRIPT_URL}?action=getImages&t=${Date.now()}`, { cache: 'no-store' });
                 const data = await res.json();
                 if (data.status !== 'success' || !data.images) return;
                 roomImagesMap = data.images;
@@ -926,17 +930,12 @@
             renderGalleryModal();
             document.getElementById('galleryModal').classList.remove('hidden');
         }
-
-        function closeRoomGallery() {
-            document.getElementById('galleryModal').classList.add('hidden');
-        }
-
+        function closeRoomGallery() { document.getElementById('galleryModal').classList.add('hidden'); }
         function stepRoomGallery(dir) {
             if (!currentGalleryList.length) return;
             currentGalleryIndex = (currentGalleryIndex + dir + currentGalleryList.length) % currentGalleryList.length;
             renderGalleryModal();
         }
-
         function renderGalleryModal() {
             const item = currentGalleryList[currentGalleryIndex];
             const img = document.getElementById('galleryModalImg');
@@ -944,6 +943,33 @@
             const spec = ROOM_SPECS[currentGalleryRoom] ? ` • ${ROOM_SPECS[currentGalleryRoom]}` : '';
             document.getElementById('galleryModalCaption').textContent = `${currentGalleryRoom}${spec} • รูปที่ ${currentGalleryIndex + 1} / ${currentGalleryList.length}`;
         }
+
+        // Auto-sync when admin cancels/updates bookings without manual refresh
+        function syncCurrentRoomAvailability() {
+            const activeRoom = document.getElementById('quickRoom').value;
+            fetchBookedDates(activeRoom, true);
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === SYNC_KEY) syncCurrentRoomAvailability();
+        });
+
+        if ('BroadcastChannel' in window) {
+            const syncChannel = new BroadcastChannel(SYNC_CHANNEL);
+            syncChannel.onmessage = (ev) => {
+                if (ev.data && ev.data.type === 'BOOKING_UPDATED') {
+                    syncCurrentRoomAvailability();
+                }
+            };
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') syncCurrentRoomAvailability();
+        });
+
+        setInterval(() => {
+            if (document.visibilityState === 'visible') syncCurrentRoomAvailability();
+        }, 15000);
 
         fetchBookedDates(document.getElementById('quickRoom').value);
         loadRoomImagesForHome();
