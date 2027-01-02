@@ -164,14 +164,23 @@
                 </button>
             </form>
             <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2">
+                <div class="grid grid-cols-1 md:grid-cols-3 items-center gap-3">
+                    <div class="flex items-center justify-center md:justify-start gap-2">
                         <button type="button" id="prevMonthBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 text-sm hover:bg-slate-50">←</button>
-                        <h3 id="calMonthLabel" class="text-base font-semibold text-slate-900 min-w-[160px] text-center"></h3>
+                        <h3 id="calMonthLabel" class="text-base font-semibold text-slate-900 min-w-[140px] text-center"></h3>
                         <button type="button" id="nextMonthBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 text-sm hover:bg-slate-50">→</button>
-                        <span id="calLoading" class="text-xs text-slate-400 ml-2"></span>
+                        <span id="calLoading" class="text-xs text-slate-400 ml-1"></span>
                     </div>
-                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+
+                    <div class="flex flex-col items-center justify-center text-center">
+                        <div id="calRoomTitle" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-900 text-sm sm:text-base font-semibold shadow-2xs">
+                            <i class="fa-solid fa-door-open text-brand-700 text-xs sm:text-sm"></i>
+                            <span>ห้อง 1 • เฮือน 9.5</span>
+                        </div>
+                        <p id="calRoomSpec" class="text-[11px] text-slate-500 mt-1">2 ท่าน • เตียง 6 ฟุต • ~28 ตร.ม.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center md:justify-end gap-4 text-xs text-slate-600">
                         <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-300"></span>ว่าง</span>
                         <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-300"></span>ไม่ว่าง (จองแล้ว)</span>
                         <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-brand-700"></span>วันที่เลือก</span>
@@ -600,6 +609,19 @@
             'ห้อง 5 • เฮือน 9.5': '4 ท่าน • เตียง 6 ฟุต • ~45 ตร.ม.'
         };
 
+        function updateCalendarRoomLabel(roomName) {
+            const titleEl = document.getElementById('calRoomTitle');
+            const specEl = document.getElementById('calRoomSpec');
+            const name = roomName || 'ห้อง 1 • เฮือน 9.5';
+            if (titleEl) {
+                const span = titleEl.querySelector('span');
+                if (span) span.textContent = name;
+            }
+            if (specEl) {
+                specEl.textContent = ROOM_SPECS[name] || '';
+            }
+        }
+
         function escapeText(str) {
             return String(str || '')
                 .replace(/&/g, '&amp;')
@@ -679,6 +701,7 @@
         function selectRoom(roomName) {
             document.getElementById('quickRoom').value = roomName;
             document.getElementById('roomType').value = roomName;
+            updateCalendarRoomLabel(roomName);
             pickedStart = '';
             pickedEnd = '';
             fetchBookedDates(roomName);
@@ -876,6 +899,7 @@
             pickedStart = '';
             pickedEnd = '';
             document.getElementById('roomType').value = this.value;
+            updateCalendarRoomLabel(this.value);
             fetchBookedDates(this.value);
         });
         document.getElementById('quickCheckIn').addEventListener('change', function() {
@@ -903,6 +927,7 @@
         });
         document.getElementById('roomType').addEventListener('change', function() {
             document.getElementById('quickRoom').value = this.value;
+            updateCalendarRoomLabel(this.value);
             pickedStart = '';
             pickedEnd = '';
             fetchBookedDates(this.value);
@@ -1082,9 +1107,9 @@
             if (document.visibilityState === 'visible') syncCurrentRoomAvailability();
         }, 15000);
 
+        updateCalendarRoomLabel(document.getElementById('quickRoom').value);
         fetchBookedDates(document.getElementById('quickRoom').value);
         loadRoomImagesForHome();
     </script>
 </body>
 </html>
-```[cite: 17]
