@@ -45,6 +45,20 @@
         .map-modal-enter {
             animation: slideInLeftToRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
+
+        @keyframes popupZoomIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .booking-popup-enter {
+            animation: popupZoomIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
     </style>
 </head>
 <body class="bg-white text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-900">
@@ -432,6 +446,46 @@
         </a>
     </div>
 
+    <!-- Booking Confirmed Popup Modal (Brand Theme) -->
+    <div id="bookingPopupModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeBookingPopup()">
+        <div id="bookingPopupCard" class="bg-white border border-slate-200 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="px-6 py-5 bg-brand-900 text-white relative">
+                <button type="button" onclick="closeBookingPopup()" aria-label="ปิดหน้าต่าง" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-sky-200 font-medium">
+                    <i class="fa-solid fa-circle-check text-sky-300"></i>
+                    <span>Reservation Received</span>
+                </div>
+                <h3 class="text-xl font-semibold mt-1">ได้รับข้อมูลการจองเรียบร้อยแล้ว</h3>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-brand-50 border border-brand-100">
+                    <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-envelope-circle-check text-base"></i>
+                    </div>
+                    <div class="text-xs sm:text-sm leading-relaxed text-slate-700">
+                        <p class="font-semibold text-brand-900">สถานะการส่งอีเมลยืนยัน</p>
+                        <p id="bookingPopupMailText" class="text-slate-600 mt-0.5"></p>
+                    </div>
+                </div>
+
+                <div id="bookingPopupSummary" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs sm:text-sm space-y-2.5 text-slate-700"></div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <a href="tel:+66926959878" class="py-3 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-medium transition inline-flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-phone text-brand-700"></i>
+                        <span>โทรที่พัก</span>
+                    </a>
+                    <button type="button" onclick="closeBookingPopup()" class="py-3 px-4 rounded-xl bg-brand-700 hover:bg-brand-900 text-white text-xs sm:text-sm font-semibold transition">
+                        ตกลง
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- LINE QR Code Modal -->
     <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeQrModal()">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-8 text-center shadow-2xl relative space-y-4">
@@ -546,6 +600,14 @@
             'ห้อง 5 • เฮือน 9.5': '4 ท่าน • เตียง 6 ฟุต • ~45 ตร.ม.'
         };
 
+        function escapeText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function broadcastBookingUpdate() {
             const stamp = String(Date.now());
             try { localStorage.setItem(SYNC_KEY, stamp); } catch {}
@@ -569,6 +631,44 @@
             card.classList.add('map-modal-enter');
         }
         function closeMapModal() { document.getElementById('mapModal').classList.add('hidden'); }
+
+        function openBookingPopup(info) {
+            const modal = document.getElementById('bookingPopupModal');
+            const card = document.getElementById('bookingPopupCard');
+            const mailEl = document.getElementById('bookingPopupMailText');
+            const summaryEl = document.getElementById('bookingPopupSummary');
+
+            if (info.guestEmail) {
+                mailEl.textContent = `ระบบส่งคำขออีเมลยืนยันไปยัง ${info.guestEmail} แล้ว กรุณาตรวจสอบกล่องจดหมายหรือโฟลเดอร์ Spam`;
+            } else {
+                mailEl.textContent = 'ทางที่พักจะติดต่อกลับเพื่อยืนยันห้องว่างโดยเร็วครับ (ไม่ได้ระบุอีเมลสำหรับส่งใบยืนยัน)';
+            }
+
+            summaryEl.innerHTML = `
+                <div class="flex justify-between gap-3"><span class="text-slate-500">ห้องพัก</span><span class="font-semibold text-slate-900 text-right">${escapeText(info.roomType)}</span></div>
+                <div class="flex justify-between gap-3"><span class="text-slate-500">จำนวนผู้เข้าพัก</span><span class="font-semibold text-brand-700">${escapeText(info.guestCount)} ท่าน</span></div>
+                <div class="flex justify-between gap-3"><span class="text-slate-500">เช็คอิน - เช็คเอาท์</span><span class="font-semibold text-slate-900">${escapeText(info.checkIn)} → ${escapeText(info.checkOut)}</span></div>
+            `;
+
+            modal.classList.remove('hidden');
+            card.classList.remove('booking-popup-enter');
+            void card.offsetWidth;
+            card.classList.add('booking-popup-enter');
+        }
+
+        function closeBookingPopup() {
+            document.getElementById('bookingPopupModal').classList.add('hidden');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeBookingPopup();
+                closeQrModal();
+                closeMapModal();
+                closeRoomGallery();
+            }
+        });
+
         function copyPhone() {
             if (navigator.clipboard) navigator.clipboard.writeText('0926959878');
             const el = document.getElementById('copyStatus');
@@ -875,8 +975,17 @@
                     clearTimeout(timer);
                 }
 
-                statusMsg.className = "text-center text-sm p-3.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 block";
-                statusMsg.textContent = `ได้รับข้อมูลการจอง (${guestCount} ท่าน) แล้วครับ ทางที่พักจะติดต่อยืนยันห้องว่างโดยเร็ว`;
+                statusMsg.className = "hidden text-center text-sm p-3.5 rounded-xl";
+                statusMsg.textContent = "";
+
+                openBookingPopup({
+                    roomType,
+                    checkIn,
+                    checkOut,
+                    guestCount,
+                    guestEmail
+                });
+
                 this.reset();
                 document.getElementById('guestCount').value = '2';
                 pickedStart = '';
@@ -978,3 +1087,4 @@
     </script>
 </body>
 </html>
+```[cite: 17]
